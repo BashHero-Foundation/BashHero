@@ -336,7 +336,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             {/* SUGGESTION PANEL */}
             <div className="relative"> 
                  {suggestionsOpen && (
-                <div className="absolute z-50 left-5 top-24
+                <div className="absolute z-50 left-5 top-27
                                 rounded-md border border-white/10
                                 bg-[#252525]/95 px-3 py-2
                                 shadow-lg font-mono text-gray-300
