@@ -362,6 +362,16 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 )}
             </div>
 
+            <div className="flex flex-1 mb-1 rounded-full  bg-badge-neutral-bg/80 overflow-hidden">
+                <div
+                    className="h-full rounded-full bg-bg-main transition-all duration-200"
+                    style={{
+                        width: `${((typing.currentIndex + 1) / typing.totalCommands) * 100}%`,
+                        height: 10
+                    }}
+                />
+            </div>
+
             {/* TYPING AREA - terminal */}    
             <div 
             className="relative flex flex-col w-full h-full max-h-60  rounded-xl overflow-hidden 
