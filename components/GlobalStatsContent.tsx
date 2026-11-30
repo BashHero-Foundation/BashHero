@@ -5,16 +5,45 @@ import { Menu } from "./menu";
 import SettingsSidebar from "./settings";
 import { Chapter, GlobalStats, NavigateFn } from "@/app/types";
 import { getGlobalStats } from "./persistentStats";
+import { Clock3, Gauge, CircleAlert, Target, UserRound, ListChecks, Trophy } from "lucide-react";
+import { allLevels } from "@/app/levelsUtils";
+import { useLevelProgress } from "@/app/hooks/useLevelProgress";
+import { isLevelPassed } from "./persistentStats";
+import { SCORM_FIELDS, scormGet } from "@/app/scorm/scorm_utils";
 
 export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter[], navigateFn: NavigateFn } ) {
   const [stats, setStats] = useState<GlobalStats | null>(null);
+  const [name, setName] = useState("student");
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const allStats = useLevelProgress();
+  const completedTasks = allLevels.filter(level => isLevelPassed(level, allStats)).length;
+  const totalTasks = allLevels.length;
+  const percentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   useEffect(() => {
       getGlobalStats().then((data) => {
           setStats(data);
       });
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_SCORM !== "true") return;
+
+    let active = true;
+    scormGet(SCORM_FIELDS.STUDENT_NAME).then((studentName) => {
+      const trimmedName = studentName.trim();
+      if (!active) return;
+
+      if (trimmedName && trimmedName !== "null" && trimmedName !== "undefined") {
+        setName(trimmedName);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   function previous() {
@@ -38,55 +67,118 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
       <div className="flex-1 flex flex-col items-center pt-20">
 
         {/* Stats Container */}
-        <div className="flex flex-col items-center bg-bg-surface rounded-lg shadow-lg p-8 max-w-md w-full">
-          <h2 className="text-3xl font-bold mb-8 text-text-secondary/60">Statystki globalne</h2>
+        <div className="flex w-full max-w-3xl flex-col items-center px-4">
 
-          {stats ? (
-            <div className="w-full space-y-6">
+          <div className="w-full">
+            <section className="mb-8 overflow-hidden rounded-3xl p-5 shadow-lg sm:p-7">
+              <div className="flex items-start gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-bg-surface/75 text-badge-primary-text shadow-sm">
+                  <UserRound size={24} strokeWidth={2} />
+                </div>
 
-            {/* Duration */}
-              <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-green-100 to-emerald-50 rounded-lg border border-green-200">
-                <span className="text-lg font-semibold text-gray-700">Całkowity czas</span>
-                <span className="text-3xl font-bold text-green-600">{stats.totalDuration.toFixed(2)}s</span>
+                <div className="min-w-0">
+                  <h1 className="text-2xl font-bold tracking-tight text-badge-primary-text sm:text-3xl">
+                    Cześć, {name}
+                  </h1>
+
+                  <p className="mt-1 text-sm leading-relaxed text-text-neutral sm:text-base">
+                    Witaj w panelu BashHero. Sprawdź swoje statystyki i postępy.
+                  </p>
+                </div>
               </div>
 
-              {/* WPM */}
-              <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-badge-primary-from to-badge-primary-to rounded-lg border border-badge-primary-border">
-                <span className="text-lg font-semibold text-gray-700">Średni WPM</span>
-                <span className="text-3xl font-bold text-badge-primary-text">{stats.averageWPM}</span>
+              <div className="mt-6 rounded-2xl border border-badge-primary-border/70 bg-bg-surface/60 p-4 sm:p-5">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-badge-primary-text">
+                    <ListChecks size={19} strokeWidth={2.2} />
+                    <h2 className="text-sm font-semibold tracking-wide sm:text-base">Ukończone zadania w pełni</h2>
+                  </div>
+
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-bg-surface/80 px-3 py-1 text-lg font-bold tabular-nums text-badge-primary-text">
+                    <Trophy size={15} strokeWidth={2.2} />
+                    {completedTasks}/{totalTasks}
+                  </span>
+
+                </div>
+                <div
+                  className="h-3 overflow-hidden rounded-full bg-badge-neutral-bg/80"
+                  role="progressbar"
+                  aria-label="Postęp w zadaniach"
+                  aria-valuemin={0}
+                  aria-valuemax={totalTasks}
+                  aria-valuenow={completedTasks}
+                >
+
+                  <div
+                    className="h-full rounded-full bg-text-tertiary transition-all duration-300"
+                    style={{ width: `${percentage}%` }}
+                  />
+
+                </div>
+
               </div>
+            </section>
 
-              {/* Errors */}
-              <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-red-100 to-rose-50 rounded-lg border border-red-200">
-                <span className="text-lg font-semibold text-gray-700">Wszystkie błędy</span>
-                <span className="text-3xl font-bold text-red-600">{stats.totalErrors}</span>
+
+            <h2 className="mb-6 text-center text-3xl font-bold text-text-secondary/70">Statystyki globalne</h2>
+            {stats ? (
+              <div className="w-full space-y-4">
+
+                {/* Duration */}
+                <article className="flex items-center justify-between gap-5 rounded-2xl border border-badge-primary-border bg-linear-to-r from-badge-primary-from to-badge-primary-to p-6 shadow-sm">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
+                      <Clock3 size={22} strokeWidth={2.2} />
+                    </div>
+                    <p className="text-lg font-semibold text-badge-primary-text">Całkowity czas</p>
+                  </div>
+                  <p className="text-4xl font-bold text-badge-primary-text">{stats.totalDuration.toFixed(2)}<span className="ml-1 text-xl">s</span></p>
+                </article>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {/* WPM */}
+                  <article className="rounded-2xl border border-badge-primary-border bg-linear-to-br from-badge-primary-from to-badge-primary-to p-5 shadow-sm">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
+                      <Gauge size={22} strokeWidth={2.2} />
+                    </div>
+                    <p className="text-sm font-semibold text-badge-primary-text/75">Średni WPM</p>
+                    <p className="mt-1 text-3xl font-bold text-badge-primary-text">{stats.averageWPM}</p>
+                  </article>
+
+                  {/* Errors */}
+                  <article className="rounded-2xl border border-badge-primary-border bg-linear-to-br from-badge-primary-from to-badge-primary-to p-5 shadow-sm">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
+                      <CircleAlert size={22} strokeWidth={2.2} />
+                    </div>
+                    <p className="text-sm font-semibold text-badge-primary-text/75">Wszystkie błędy</p>
+                    <p className="mt-1 text-3xl font-bold text-badge-primary-text">{stats.totalErrors}</p>
+                  </article>
+
+                  {/* Accuracy */}
+                  <article className="rounded-2xl border border-badge-primary-border bg-linear-to-br from-badge-primary-from to-badge-primary-to p-5 shadow-sm">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
+                      <Target size={22} strokeWidth={2.2} />
+                    </div>
+                    <p className="text-sm font-semibold text-badge-primary-text/75">Średnia dokładność</p>
+                    <p className="mt-1 text-3xl font-bold text-badge-primary-text">{stats.averageAccuracy}<span className="ml-1 text-lg">%</span></p>
+                  </article>
+                </div>
               </div>
-
-              {/* Accuracy */}
-              <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-orange-100 to-amber-50 rounded-lg border border-orange-200">
-                <span className="text-lg font-semibold text-gray-700">Średnia dokładność</span>
-                <span className="text-3xl font-bold text-orange-600">{stats.averageAccuracy}%</span>
+            ) : (
+              <div className="text-center py-8 text-text-neutral">
+                <p className="mb-4">Brak zapisanych statystyk</p>
+                <p className="text-sm">Ukończ poziom, aby zobaczyć statystyki.</p>
               </div>
-
-            </div>
-          ) :
-
-          // No stats available
-          (
-            <div className="text-center py-8 text-text-neutral">
-              <p className="mb-4">Brak zapisanych statystyk dla tego poziomu.</p>
-              <p className="text-sm">Ukończ poziom, aby zobaczyć statystyki.</p>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Navigation Buttons */}
-          <div className="mt-10 flex flex-col gap-3 w-full">
-              <button onClick={previous} className="w-full rounded-xl border-b-4 border-btn-primary-border bg-btn-primary-bg
+          <div className="mt-10 flex flex-col gap-3 w-lg">
+            <button onClick={previous} className="w-full rounded-xl border-b-4 border-btn-primary-border bg-btn-primary-bg
               shadow-lg px-6 py-3 text-lg text-text-primary font-bold transition hover:bg-btn-primary-bg-hover
               active:border-b-0 active:translate-y-1">
-                ← Wróć
-              </button>
-
+              ← Wróć
+            </button>
           </div>
         </div>
       </div>
