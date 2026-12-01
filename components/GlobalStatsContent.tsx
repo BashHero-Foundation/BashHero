@@ -22,6 +22,11 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
   const totalTasks = allLevels.length;
   const percentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
+  const totalDuration = Math.round(stats?.totalDuration ?? 0);
+  const hours = Math.floor(totalDuration / 3600);
+  const minutes = Math.floor((totalDuration % 3600) / 60);
+  const seconds = totalDuration % 60;
+
   useEffect(() => {
       getGlobalStats().then((data) => {
           setStats(data);
@@ -128,40 +133,85 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                 <article className="flex items-center justify-between gap-5 rounded-2xl border border-badge-primary-border bg-linear-to-r from-badge-primary-from to-badge-primary-to p-6 shadow-sm">
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
-                      <Clock3 size={22} strokeWidth={2.2} />
+                      <Clock3 size={25} strokeWidth={2.2} />
                     </div>
-                    <p className="text-lg font-semibold text-badge-primary-text">Całkowity czas</p>
+                    <p className="text-2xl font-semibold text-badge-primary-text">Całkowity czas</p>
                   </div>
-                  <p className="text-4xl font-bold text-badge-primary-text">{stats.totalDuration.toFixed(2)}<span className="ml-1 text-xl">s</span></p>
-                </article>
+                  <p className="text-4xl font-bold text-badge-primary-text">
+                      {hours > 0 && (
+                          <span>
+                              {hours}<span className="ml-1 text-xl">h</span>{" "}
+                          </span>
+                      )}
+                      {(hours > 0 || minutes > 0) && (
+                          <span>
+                              {minutes}<span className="ml-1 text-xl">min</span>{" "}
+                          </span>
+                      )}
+                      {hours === 0 && (
+                          <span>
+                              {seconds}<span className="ml-1 text-xl">s</span>
+                          </span>
+                      )}
+                  </p>
+                  </article>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
                   {/* WPM */}
-                  <article className="rounded-2xl border border-badge-primary-border bg-linear-to-br from-badge-primary-from to-badge-primary-to p-5 shadow-sm">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
-                      <Gauge size={22} strokeWidth={2.2} />
+                <article className="rounded-2xl border border-badge-primary-border bg-badge-primary-bg/40 p-5 shadow-lg transition-colors hover:bg-badge-primary-bg/60">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
+                      <Gauge size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-sm font-semibold text-badge-primary-text/75">Średni WPM</p>
-                    <p className="mt-1 text-3xl font-bold text-badge-primary-text">{stats.averageWPM}</p>
-                  </article>
+                    <p className="text-xl tracking-wide font-semibold text-text-secondary">
+                      Średni WPM
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex justify-center gap-1.5">
+                    <span className="text-5xl font-bold tracking-tight text-badge-primary-text tabular-nums">
+                      {stats.averageWPM}
+                    </span>
+                  </div>
+                </article>
 
                   {/* Errors */}
-                  <article className="rounded-2xl border border-badge-primary-border bg-linear-to-br from-badge-primary-from to-badge-primary-to p-5 shadow-sm">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
-                      <CircleAlert size={22} strokeWidth={2.2} />
+                <article className="rounded-2xl border border-badge-primary-border bg-badge-primary-bg/40 p-5 shadow-lg transition-colors hover:bg-badge-primary-bg/60">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
+                      <CircleAlert size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-sm font-semibold text-badge-primary-text/75">Wszystkie błędy</p>
-                    <p className="mt-1 text-3xl font-bold text-badge-primary-text">{stats.totalErrors}</p>
-                  </article>
+                    <p className="text-lg tracking-wide font-semibold text-text-secondary">
+                      Wszystie błędy
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex justify-center gap-1.5">
+                    <span className="text-5xl font-bold tracking-tight text-badge-primary-text tabular-nums">
+                      {stats.totalErrors}
+                    </span>
+                  </div>
+                </article>
 
                   {/* Accuracy */}
-                  <article className="rounded-2xl border border-badge-primary-border bg-linear-to-br from-badge-primary-from to-badge-primary-to p-5 shadow-sm">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-bg-surface/70 text-badge-primary-text">
-                      <Target size={22} strokeWidth={2.2} />
+                <article className="rounded-2xl border border-badge-primary-border bg-badge-primary-bg/40 p-5 shadow-lg transition-colors hover:bg-badge-primary-bg/60">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
+                      <Target size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-sm font-semibold text-badge-primary-text/75">Średnia dokładność</p>
-                    <p className="mt-1 text-3xl font-bold text-badge-primary-text">{stats.averageAccuracy}<span className="ml-1 text-lg">%</span></p>
-                  </article>
+                    <p className="text-xl tracking-wide font-semibold text-text-secondary">
+                      Średnia dokładność
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex justify-center gap-1.5">
+                    <span className="text-5xl font-bold tracking-tight text-badge-primary-text tabular-nums">
+                      {stats.averageAccuracy} %
+                    </span>
+                  </div>
+                </article>
+
                 </div>
               </div>
             ) : (
