@@ -6,19 +6,31 @@ import numpy as np
 
 SIZE_DIFF = 10
 
+def one_results(xs, ys):
+    return np.split(np.array(ys), len(xs))
+
+def one_means(results):
+    return [values.mean() for values in results]
+
 with open("benchmark-results/json-size.json") as f:
     json_size_data = json.load(f)
 
 with open("benchmark-results/lzstring-size.json") as f:
     lzstring_size_data = json.load(f)
 
+with open("benchmark-results/lzstring85-size.json") as f:
+    lzstring85_size_data = json.load(f)
+
 xs = [x[0] for x in np.split(np.array(json_size_data['xs']), len(np.unique(json_size_data['xs'])))]
 
-json_size_results = np.split(np.array(json_size_data['ys']), len(xs))
-json_size_means = [values.mean() for values in json_size_results]
+json_size_results = one_results(xs, json_size_data['ys'])
+json_size_means = one_means(json_size_results)
 
-lzstring_size_results = np.split(np.array(lzstring_size_data['ys']), len(xs))
-lzstring_size_means = [values.mean() for values in lzstring_size_results]
+lzstring_size_results = one_results(xs, lzstring_size_data['ys'])
+lzstring_size_means = one_means(lzstring_size_results)
+
+lzstring85_size_results = one_results(xs, lzstring85_size_data['ys'])
+lzstring85_size_means = one_means(lzstring85_size_results)
 
 plots_path = "analyze-results"
 
@@ -29,6 +41,7 @@ plt.axhline(4096, color='red', linestyle = "--", label = "maximum")
 
 plt.plot(xs, json_size_means, marker = "o", label = "json string")
 plt.plot(xs, lzstring_size_means, marker = "s", label = "lzstring")
+plt.plot(xs, lzstring85_size_means, marker = "s", label = "lzstring85")
 
 plt.grid(True)
 plt.legend()
