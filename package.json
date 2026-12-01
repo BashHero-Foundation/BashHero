@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "byte-encodings": "^1.0.11",
+    "fflate": "^0.8.3",
     "lucide-react": "^1.21.0",
     "lz-string": "^1.5.0",
     "next": "16.1.6",

@@ -21,6 +21,9 @@ with open("benchmark-results/lzstring-size.json") as f:
 with open("benchmark-results/lzstring85-size.json") as f:
     lzstring85_size_data = json.load(f)
 
+with open("benchmark-results/lzstring85columnar-size.json") as f:
+    lzstring85columnar_size_data = json.load(f)
+
 xs = [x[0] for x in np.split(np.array(json_size_data['xs']), len(np.unique(json_size_data['xs'])))]
 
 json_size_results = one_results(xs, json_size_data['ys'])
@@ -32,6 +35,9 @@ lzstring_size_means = one_means(lzstring_size_results)
 lzstring85_size_results = one_results(xs, lzstring85_size_data['ys'])
 lzstring85_size_means = one_means(lzstring85_size_results)
 
+lzstring85columnar_size_results = one_results(xs, lzstring85columnar_size_data['ys'])
+lzstring85columnar_size_means = one_means(lzstring85columnar_size_results)
+
 plots_path = "analyze-results"
 
 if not os.path.isdir(plots_path):
@@ -42,6 +48,7 @@ plt.axhline(4096, color='red', linestyle = "--", label = "maximum")
 plt.plot(xs, json_size_means, marker = "o", label = "json string")
 plt.plot(xs, lzstring_size_means, marker = "s", label = "lzstring")
 plt.plot(xs, lzstring85_size_means, marker = "s", label = "lzstring85")
+plt.plot(xs, lzstring85columnar_size_means, marker = "s", label = "lzstring85columnar")
 
 plt.grid(True)
 plt.legend()

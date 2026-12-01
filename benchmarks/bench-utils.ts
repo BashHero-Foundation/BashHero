@@ -54,3 +54,54 @@ export function saveBenchmarkResult(
         }
     });
 }
+
+export type ScormStorageStructColumnar = {
+    i: string[];
+    d: number[];
+    w: number[];
+    e: number[];
+    a: number[];
+    t: string[];
+};
+
+export function ScormStorageStructToColumnar(
+    storageStruct: ScormStorageStruct,
+): ScormStorageStructColumnar {
+    const columnar: ScormStorageStructColumnar = {
+        i: [],
+        d: [],
+        w: [],
+        e: [],
+        a: [],
+        t: [],
+    };
+
+    for (const level of Object.values(storageStruct)) {
+        columnar.i.push(level.levelId);
+        columnar.d.push(level.duration);
+        columnar.w.push(level.WPM);
+        columnar.e.push(level.Errors);
+        columnar.a.push(level.Accuracy);
+        columnar.t.push(level.timestamp);
+    }
+
+    return columnar;
+}
+
+export function ColumnarToScormStorageStruct(
+    columnar: ScormStorageStructColumnar,
+): ScormStorageStruct {
+    const storageStruct: ScormStorageStruct = {};
+
+    for (const [i, levelId] of columnar.i.entries()) {
+        storageStruct[levelId] = {
+            levelId,
+            duration: columnar.d[i],
+            WPM: columnar.w[i],
+            Errors: columnar.e[i],
+            Accuracy: columnar.a[i],
+            timestamp: columnar.t[i],
+        };
+    }
+    return storageStruct;
+}
