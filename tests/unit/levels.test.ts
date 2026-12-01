@@ -47,5 +47,11 @@ describe("level data", () => {
       expect(level.min_accuracy).toBeGreaterThanOrEqual(0);
       expect(level.min_accuracy).toBeLessThanOrEqual(100);
     });
+
+    it("has a title, description and valid difficulty", () => {
+      expect(level.title.trim()).not.toBe("");
+      expect(level.description.trim()).not.toBe("");
+      expect(["easy", "medium", "hard"]).toContain(level.difficulty);
+    });
   });
 });
