@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderHook, act, type RenderHookResult } from "@testing-library/react";
 import { useTypingLevel } from "@/app/hooks/useTypingLevel";
 import type { Command } from "@/app/types";
@@ -90,6 +90,38 @@ describe("useTypingLevel", () => {
             type(hook, "abcd");
             act(() => hook.result.current.handleChange(changeEvent("abcde")));
             expect(hook.result.current.text).toBe("abcd");
+        });
+    });
+
+    describe("timing and level finishing", () => {
+        // fake timers to simulate time passing
+        beforeEach(() => {
+            vi.useFakeTimers();
+            vi.setSystemTime(1_000);
+        });
+
+        // resetting to real timers after each test
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it("starts the timer on the first character typed", () => {
+            const hook = testSetup("ls");
+            expect(hook.result.current.startTime).toBeNull();
+
+            vi.setSystemTime(2_000);
+            type(hook, "l");
+            expect(hook.result.current.startTime).toBe(2_000);
+        });
+
+        it("measures time from first character to last enter press", () => {
+            const hook = testSetup("cd ..", "ls");
+            type(hook, "cd ..");
+            pressEnter(hook);
+            type(hook, "ls");
+            vi.setSystemTime(3_000);
+            pressEnter(hook);
+            expect(hook.result.current.duration).toBe(2.0);  
         });
     });
 });
