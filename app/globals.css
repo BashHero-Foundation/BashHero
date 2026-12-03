@@ -239,6 +239,12 @@
     --terminal-wrong-bg: #ffabab;
     --terminal-caret: #ffffff;
   }
+  /* colors taken from Okabe-Ito color palette */
+  .theme-colorblind {
+    --terminal-success: #0072B2;
+    --terminal-wrong: #000000;
+    --terminal-wrong-bg: #E69F00;
+  }
 }
 
 .settings-icon {
