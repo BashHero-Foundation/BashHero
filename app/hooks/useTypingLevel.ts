@@ -65,6 +65,7 @@ export function useTypingLevel(commands: Command[]) {
         setCurrentIndex(0);
         setStartTime(null);
         setDuration(0);
+        setErrors(0);
     };
 
     return {

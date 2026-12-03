@@ -121,7 +121,48 @@ describe("useTypingLevel", () => {
             type(hook, "ls");
             vi.setSystemTime(3_000);
             pressEnter(hook);
-            expect(hook.result.current.duration).toBe(2.0);  
+            expect(hook.result.current.duration).toBe(2.0);
+        });
+    });
+
+    describe("resetting the level", () => {
+        // fake timers to simulate time passing
+        beforeEach(() => {
+            vi.useFakeTimers();
+            vi.setSystemTime(1_000);
+        });
+
+        // resetting to real timers after each test
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it("returns a finished level to its initial state", () => {
+            const hook = testSetup("cd ..", "ls");
+            type(hook, "cd ..");
+            pressEnter(hook);
+            type(hook, "ls");
+            vi.setSystemTime(3_000);
+            pressEnter(hook);
+            expect(hook.result.current.isFinished).toBe(true);
+
+            act(() => hook.result.current.reset());
+
+            expect(hook.result.current.currentIndex).toBe(0);
+            expect(hook.result.current.text).toBe("");
+            expect(hook.result.current.startTime).toBeNull();
+            expect(hook.result.current.duration).toBe(0);
+            expect(hook.result.current.isFinished).toBe(false);
+        });
+
+        it("clears the error count when resetting", () => {
+            const hook = testSetup("pwd");
+            type(hook, "pdw");
+            expect(hook.result.current.errors).toBe(2);
+
+            act(() => hook.result.current.reset());
+
+            expect(hook.result.current.errors).toBe(0);
         });
     });
 });
