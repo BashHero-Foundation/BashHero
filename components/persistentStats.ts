@@ -1,10 +1,19 @@
-import { setScormLevelWpm } from "@/app/scorm/scorm_database";
+import {
+    getScormAllLevelStats,
+    getScormLevelStats,
+    saveScormLevelStats,
+} from "@/app/scorm/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
 
-export function getGlobalStats(): GlobalStats {
-    const allStats: LevelStats[] = getAllLevelStats();
+export async function getGlobalStats(): Promise<GlobalStats> {
+    const allStats: Record<string, LevelStats> = await getAllLevelStats();
+    const allStatsList: LevelStats[] = Object.values(allStats);
 
-    if (allStats.length === 0) {
+    const statsWithWpm = allStatsList.filter((stat) => stat.WPM !== -1);
+    const statsWithErrors = allStatsList.filter((stat) => stat.Errors !== -1);
+    const statsWithAccuracy = allStatsList.filter((stat) => stat.Accuracy !== -1);
+
+    if (allStatsList.length === 0) {
         return {
             levelsCompleted: 0,
             totalDuration: 0,
@@ -15,48 +24,67 @@ export function getGlobalStats(): GlobalStats {
     }
 
     return {
-        levelsCompleted: allStats.length,
+        levelsCompleted: allStatsList.length,
 
-        totalDuration: allStats.reduce((sum, stat) => sum + stat.duration, 0),
-
-        averageWPM: Math.round(
-            allStats.reduce((sum, stat) => sum + stat.WPM, 0) / allStats.length,
+        totalDuration: allStatsList.reduce(
+            (sum, stat) => sum + stat.duration,
+            0,
         ),
 
-        totalErrors: allStats.reduce((sum, stat) => sum + stat.Errors, 0),
+        averageWPM: Math.round(
+        statsWithWpm.reduce((sum, stat) => sum + stat.WPM, 0) /
+        (statsWithWpm.length || 1)
+        ),
+
+        totalErrors: statsWithErrors.reduce(
+        (sum, stat) => sum + stat.Errors,
+        0
+        ),
 
         averageAccuracy: Math.round(
-            allStats.reduce((sum, stat) => sum + stat.Accuracy, 0) /
-                allStats.length,
+        statsWithAccuracy.reduce((sum, stat) => sum + stat.Accuracy, 0) /
+        (statsWithAccuracy.length || 1)
         ),
     };
 }
 
-export function getLevelStats(levelId: string): LevelStats | null {
-    const savedStats = localStorage.getItem(`level_${levelId}_stats`);
+export async function getLevelStats(
+    levelId: string,
+): Promise<LevelStats | null> {
+    const savedStats = await getScormLevelStats(levelId);
     if (savedStats) {
-        return JSON.parse(savedStats);
+        return savedStats;
     }
     return null;
 }
 
-export function saveLevelStats(stats: LevelStats) {
-    setScormLevelWpm(stats.levelId, stats.WPM);
-    localStorage.setItem(`level_${stats.levelId}_stats`, JSON.stringify(stats));
+export const LEVEL_PROGRESS_EVENT = "level-progress-changed";
+
+export async function saveLevelStats(stats: LevelStats) {
+    await saveScormLevelStats(stats);
+    window.dispatchEvent(new Event(LEVEL_PROGRESS_EVENT));
+}
+// saved stats keep the best attempt, so a worse retry doesn't remove it
+export function isLevelPassed(
+    level: { id: string; points: number },
+    allStats: Record<string, LevelStats>,
+): boolean {
+    return getLevelStatus(level, allStats) === "passed";
 }
 
-export function getAllLevelStats(): LevelStats[] {
-    const allStats: LevelStats[] = [];
+export type LevelStatus = "passed" | "partial" | "none";
 
-    Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith("level_") && key.endsWith("_stats")) {
-            const data = localStorage.getItem(key);
+export function getLevelStatus(
+    level: { id: string; points: number },
+    allStats: Record<string, LevelStats>,
+): LevelStatus {
+    const stats = allStats[level.id];
+    if (stats === undefined) return "none";
+    if (typeof stats.earnedPoints === "number" && stats.earnedPoints >= level.points) return "passed";
+    return "partial";
+}
 
-            if (data) {
-                allStats.push(JSON.parse(data));
-            }
-        }
-    });
-
+export async function getAllLevelStats(): Promise<Record<string, LevelStats>> {
+    const allStats = await getScormAllLevelStats();
     return allStats;
 }
