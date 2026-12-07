@@ -8,18 +8,18 @@ import { allLevels } from "@/app/levelsUtils";
 
 
 // HERE YOU CAN SET MOCKED STATS FOR LOCAL TESTS
-const MOCK_LEVEL_COUNT = 20;
+const MOCK_LEVEL_COUNT = 22;
 
 const MOCK_LEVEL_STATS: Record<string, LevelStats> = Object.fromEntries(
     allLevels.slice(0, MOCK_LEVEL_COUNT).map((level, index) => [
         level.id,
         {
             levelId: level.id,
-            duration: 90 + index * 35,
-            WPM: 12 + index * 4,
+            duration: 12 + index,
+            WPM: 20 + index * 4,
             Errors: 20 + index,
-            Accuracy: 94 - index * 2,
-            earnedPoints: level.points,
+            Accuracy: 90 - index * 2,
+            earnedPoints: Math.round(level.points),
             timestamp: "2026-01-01T00:00:00.000Z",
         },
     ]),
