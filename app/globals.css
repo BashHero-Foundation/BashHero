@@ -281,3 +281,30 @@
 .settings-icon {
   color: var(--bg-surface);
 }
+
+@keyframes penalty-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-4deg); }
+  50% { transform: translateX(5px) rotate(4deg); }
+  75% { transform: translateX(-1px) rotate(-1deg); }
+}
+
+.penalty-shake {
+  animation: penalty-shake 320ms ease-in-out;
+}
+
+@keyframes penalty-float {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-16px); }
+}
+
+.penalty-float {
+  animation: penalty-float 650ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penalty-shake,
+  .penalty-float {
+    animation: none;
+  }
+}

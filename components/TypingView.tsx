@@ -9,9 +9,10 @@ import { useLiveTimer } from "@/app/hooks/useLiveTimer";
 import { useLevelStatsState } from "@/app/hooks/useLevelStatsState";
 import TextCorrecter from "./TextCorrecter";
 import SettingsSidebar from "./settings";
+import LiveTimerObject from "./LiveTimerObject";
 import CalculatePoints from "@/components/CalculatePoints";
 import { useRef, useState, useEffect } from "react";
-import { UserStar, Bug, Timer, CircleCheck, CircleDashed } from "lucide-react";
+import { UserStar, CircleCheck, CircleDashed } from "lucide-react";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
 import { getLevelStatus } from "./persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
@@ -124,7 +125,9 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
         level.points,
         level.min_wpm,
         level.min_accuracy,
-        level.min_tab_count ?? 0
+        level.min_tab_count ?? 0,
+        typing.penaltyTime,
+        level.category === "shortcuts"
     );
 
     // save stats hook
@@ -326,12 +329,12 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
             <div className="flex flex-row items-center justify-center gap-3">
 
-            <Timer size={25} strokeWidth={2} />
-            <span className="leading-none">
-            {typing.startTime
-                ? `${typing.isFinished ? typing.duration.toFixed(1) : liveTime.toFixed(1)}s`
-                : "0.0s"}
-            </span>
+            <LiveTimerObject
+                penaltyTime={typing.penaltyTime}
+                timeLabel={typing.startTime
+                    ? `${typing.isFinished ? typing.duration.toFixed(1) : liveTime.toFixed(1)}s`
+                    : "0.0s"}
+            />
 
             </div>
 

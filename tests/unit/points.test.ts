@@ -18,4 +18,12 @@ describe("CalculatePoints", () => {
   it("gives 3 out of 5 points when no criteria are met", () => {
     expect(CalculatePoints(50, 10, 0,  5, 25, 80)).toBe(3);
   });
+
+  it("halves points for any arrow penalty in shortcuts levels", () => {
+    expect(CalculatePoints(90, 30, 0, 10, 25, 80, 0, 2, true)).toBe(5);
+  });
+
+  it("does not apply the shortcut penalty to other categories", () => {
+    expect(CalculatePoints(90, 30, 0, 10, 25, 80, 0, 2)).toBe(10);
+  });
 });

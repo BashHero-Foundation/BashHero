@@ -5,7 +5,7 @@
     {
       "id": "28",
       "title": "28 Ctrl+A - szybkie przejście na początek linii",
-      "description": "Używaj skrótu klawiszowego Ctrl+A, aby szybko przejść na początek linii i poprawić komendę.",
+      "description": "Używaj skrótu klawiszowego Ctrl+A, aby szybko przejść na początek linii i poprawić komendę. Za używanie strzałek dostaniesz karne sekundy.",
       "autocomplete": false,
       "difficulty": "easy",
       "category": "shortcuts",
@@ -25,7 +25,7 @@
     {
       "id": "29",
       "title": "29 Ctrl+E - szybkie przejście na koniec linii",
-      "description": "Używaj skrótu klawiszowego Ctrl+E, aby szybko przejść na koniec linii i poprawić komendę.",
+      "description": "Używaj skrótu klawiszowego Ctrl+E, aby szybko przejść na koniec linii i poprawić komendę. Za używanie strzałek dostaniesz karne sekundy.",
       "autocomplete": false,
       "difficulty": "easy",
       "category": "shortcuts",
