@@ -1,4 +1,10 @@
-export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtrlA, handleCtrlE}: {handleEnter: () => void, handleAutocomplete: () => void, handleCtrlA: () => void, handleCtrlE: () => void}) {
+export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtrlA, handleCtrlE, category, addPenaltyTime}: 
+    {handleEnter: () => void, 
+    handleAutocomplete: () => void, 
+    handleCtrlA: () => void, 
+    handleCtrlE: () => void, 
+    category: string,
+    addPenaltyTime: (seconds: number) => void;}) {
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         
@@ -51,6 +57,20 @@ export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtr
             e.preventDefault();
             console.log("Arrow DOWN")
         }
+
+        if (e.key === "ArrowRight"){
+            if (category === "shortcuts") {
+                addPenaltyTime(2);
+            }
+            console.log("Arrow RIGHT")
+        }
+        if (e.key === "ArrowLeft"){
+            if (category === "shortcuts") {
+                addPenaltyTime(2);
+            }
+            console.log("Arrow LEFT")
+        }
+
 
 
     };
