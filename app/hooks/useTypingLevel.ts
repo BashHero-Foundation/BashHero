@@ -10,6 +10,7 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
     const [text, setText] = useState(commands[0]?.initialText ?? "");
     const [startTime, setStartTime] = useState<number | null>(null);
     const [duration, setDuration] = useState(0);
+    const [penaltyTime, setPenaltyTime] = useState(0);
     const [errors, setErrors] = useState(0);
     const [typedChars, setTypedChars] = useState(0);
     const [tabCount, setTabCount] = useState(0);
@@ -19,6 +20,11 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
     const targetText = currentCommand?.text || "";
 
     const isFinished = currentIndex >= commands.length || (currentIndex === commands.length - 1 && duration > 0);
+
+    const addPenaltyTime = (seconds: number) => {
+        if (startTime === null || isFinished) return;
+        setPenaltyTime(prev => prev + seconds);
+    };
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         if (isFinished || !currentCommand) return; // do not allow to change text if level is finished
@@ -196,12 +202,14 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
             setText(commands[nextIndex].initialText ?? "");
             } else {
             // end of level
-                if (startTime) {
+                if (startTime !== null) {
                     const end = Date.now();
-                    setDuration(Number(((end - startTime) / 1000).toFixed(2)));
+                    setDuration(Number(((end - startTime) / 1000 + penaltyTime)));
+                    
                 }
             }
         
+
     };
 
     const reset = () => {
@@ -209,6 +217,7 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
         setCurrentIndex(0);
         setStartTime(null);
         setDuration(0);
+        setPenaltyTime(0);
         setErrors(0);
         setTypedChars(0);
         setTabCount(0);
@@ -225,8 +234,10 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
         handleChange,
         handleEnter,
         handleAutocomplete,
+        addPenaltyTime,
         reset,
         duration,
+        penaltyTime,
         startTime,
         currentCommand,
         currentIndex,

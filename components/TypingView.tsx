@@ -23,11 +23,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
     const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false);
         
        
-    // penalty time for using arrows
-    const [penaltyTime, setPenaltyTime] = useState(0);
-    
     // realtime timer hook  
-    const liveTime = useLiveTimer(typing.startTime, typing.isFinished, penaltyTime);
+    const liveTime = useLiveTimer(typing.startTime, typing.isFinished, typing.penaltyTime);
 
     // blocking shortcuts hook
     const { handleKeyDown } = useKeyboardShortcuts({
@@ -66,10 +63,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
         },
 
         category: level.category,
-        addPenaltyTime: (seconds: number) => {
-            if (typing.startTime === null || typing.isFinished) return;
-            setPenaltyTime(prev => prev + seconds);
-        },
+        addPenaltyTime: typing.addPenaltyTime,
 
         handleCtrlA: () => {
             const textarea = textareaRef.current;
@@ -121,8 +115,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
     const autocompletePaths = typing.getCurrentAutocompleteMatches();
 
     // metrics hook
-    const finalDuration = typing.duration + penaltyTime;
-    const metrics = useLevelMetrics({commands: level?.commands || [], duration: finalDuration, errors: typing.errors, typedChars: typing.typedChars});
+    const metrics = useLevelMetrics({commands: level?.commands || [], duration: typing.duration, errors: typing.errors, typedChars: typing.typedChars});
 
     const earnedPoints = CalculatePoints(
         metrics.accuracy,
@@ -137,7 +130,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
     // save stats hook
     useLevelStatsState({
         isFinished: typing.isFinished,
-        duration: finalDuration,
+        duration: typing.duration,
         wpm: metrics.WPM,
         errors: typing.errors,
         accuracy: metrics.accuracy,
@@ -336,7 +329,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             <Timer size={25} strokeWidth={2} />
             <span className="leading-none">
             {typing.startTime
-                ? `${typing.isFinished ? finalDuration : liveTime.toFixed(1)}s`
+                ? `${typing.isFinished ? typing.duration.toFixed(1) : liveTime.toFixed(1)}s`
                 : "0.0s"}
             </span>
 
@@ -442,7 +435,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 </div>
             </div>
 
-            <FinishedLevelButtons levelId={level.id} nextLevelId={nextLevelId} navigateFn={navigateFn} resetLevelFn={() => {typing.reset(); setPenaltyTime(0)}}/>
+            <FinishedLevelButtons levelId={level.id} nextLevelId={nextLevelId} navigateFn={navigateFn} resetLevelFn={typing.reset}/>
             </div>
 
             {typing.isFinished &&
