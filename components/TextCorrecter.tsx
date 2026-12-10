@@ -15,7 +15,7 @@ export default function TextCorrecter({ text, currentCommand }: { text: string; 
      if (char === currentCommand.text[i]) {
         className = "text-terminal-main-text"
       } else {
-        className = "text-terminal-wrong bg-terminal-wrong-bg"
+        className = "text-terminal-wrong bg-terminal-wrong-bg underline decoration-2"
       }
 
       result.push(
