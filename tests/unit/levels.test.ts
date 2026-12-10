@@ -43,7 +43,12 @@ describe("level data", () => {
 
     it("has sensible pass thresholds and points", () => {
       expect(level.points).toBeGreaterThan(0);
-      expect(level.min_wpm).toBeGreaterThan(0);
+      if (level.category === "shortcuts") {
+        // shortcut levels do not measure WPM, so they may not require any
+        expect(level.min_wpm).toBeGreaterThanOrEqual(0);
+      } else {
+        expect(level.min_wpm).toBeGreaterThan(0);
+      }
       expect(level.min_accuracy).toBeGreaterThanOrEqual(0);
       expect(level.min_accuracy).toBeLessThanOrEqual(100);
     });
