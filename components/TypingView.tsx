@@ -336,7 +336,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             {/* SUGGESTION PANEL */}
             <div className="relative"> 
                  {suggestionsOpen && (
-                <div className="absolute z-50 left-5 top-24
+                <div className="absolute z-50 left-5 top-27
                                 rounded-md border border-white/10
                                 bg-[#252525]/95 px-3 py-2
                                 shadow-lg font-mono text-gray-300
@@ -360,6 +360,16 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     </div>
                 </div>
                 )}
+            </div>
+
+            <div className="flex flex-1 mb-1 rounded-full  bg-badge-neutral-bg/80 overflow-hidden">
+                <div
+                    className="h-full rounded-full bg-bg-main transition-all duration-200"
+                    style={{
+                        width: `${((typing.currentIndex + 1) / typing.totalCommands) * 100}%`,
+                        height: 10
+                    }}
+                />
             </div>
 
             {/* TYPING AREA - terminal */}    
