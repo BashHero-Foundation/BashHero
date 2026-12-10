@@ -52,7 +52,12 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
 
               {/* WPM */}
               <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-badge-primary-from to-badge-primary-to rounded-lg border border-badge-primary-border">
-                <span className="text-lg font-semibold text-gray-700">Średni WPM</span>
+                <span
+                  title="Średnia szybkość pisania z ukończonych poziomów, w słowach na minutę (1 słowo = 5 znaków). Wzór dla poziomu: (liczba znaków / 5) / czas w minutach."
+                  className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                >
+                  Średni WPM
+                </span>
                 <span className="text-3xl font-bold text-badge-primary-text">{stats.averageWPM}</span>
               </div>
 
@@ -64,7 +69,12 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
 
               {/* Accuracy */}
               <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-orange-100 to-amber-50 rounded-lg border border-orange-200">
-                <span className="text-lg font-semibold text-gray-700">Średnia dokładność</span>
+                <span
+                  title="Średnia dokładność z ukończonych poziomów. Poprawione błędy też się liczą. Wzór dla poziomu: (liczba znaków - błędy) / liczba znaków × 100%."
+                  className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                >
+                  Średnia dokładność
+                </span>
                 <span className="text-3xl font-bold text-orange-600">{stats.averageAccuracy}%</span>
               </div>
 
