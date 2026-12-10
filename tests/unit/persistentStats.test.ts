@@ -32,6 +32,7 @@ function stats(levelId: string, overrides: Partial<LevelStats> = {}): LevelStats
 
 describe("persistentStats", () => {
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SCORM", "true");
     for (const key of Object.keys(store)) delete store[key];
     vi.clearAllMocks();
   });
