@@ -29,7 +29,7 @@ export function StatsPageContent({ level, chapters, navigateFn }: { level: Level
     <div className="flex">
 
       {/* Sidebar menu */}
-        <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={() => {}} />
+        <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={() => {}} currentLevelId={level.id} />
 
       <SettingsSidebar
                   open={settingsOpen}
@@ -62,7 +62,12 @@ export function StatsPageContent({ level, chapters, navigateFn }: { level: Level
                   {/* WPM */}
                   <div className="flex flex-col justify-between items-center p-4 tracking-wider bg-linear-to-r from-blue-100 to-blue-50 rounded-lg border border-blue-200">
                     <div className="flex justify-between items-center w-full">
-                      <span className="text-lg font-semibold text-gray-700">WPM</span>
+                      <span
+                      title="Szybkość pisania w słowach na minutę (1 słowo = 5 znaków). Wzór: (liczba znaków / 5) / czas w minutach."
+                      className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                      >
+                      WPM
+                      </span>
                       <span className="text-3xl font-bold text-blue-600">{stats.WPM}</span>
                     </div>
                     <span className="text-sm text-gray-500 self-end">wymagane {level.min_wpm}</span>
@@ -77,17 +82,26 @@ export function StatsPageContent({ level, chapters, navigateFn }: { level: Level
               {/* Accuracy */}
               <div className="flex flex-col justify-between items-center p-4 tracking-wider bg-linear-to-r from-orange-100 to-amber-50 rounded-lg border border-orange-200">
                 <div className="flex justify-between items-center w-full">
-                  <span className="text-lg font-semibold text-gray-700">Dokładność</span>
+                  <span
+                    title="Procent znaków wpisanych bez błędu. Poprawione błędy też się liczą. Wzór: (liczba znaków - błędy) / liczba znaków × 100%."
+                    className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                    >
+                    Dokładność
+                    </span>
                   <span className="text-3xl font-bold text-orange-600">{stats.Accuracy}%</span>
                 </div>
                 <span className="text-sm text-gray-500 self-end">wymagana {level.min_accuracy}%</span>
               </div>
+
+              </>
+              )}
 
               {/* Points */}
               <div className="flex justify-between items-center p-4 tracking-wider bg-linear-to-r from-teal-100 to-cyan-50 rounded-lg border border-green-200">
                 <span className="text-lg font-semibold text-gray-700">Punkty</span>
                 <span className="text-3xl font-bold text-teal-700">{stats.earnedPoints}/{level.points}</span>
               </div>
+
               {/* Timestamp */}
               <div className="text-center text-sm text-text-neutral py-1">
                 {new Date(stats.timestamp).toLocaleDateString('pl-PL', {
@@ -98,8 +112,6 @@ export function StatsPageContent({ level, chapters, navigateFn }: { level: Level
                   minute: '2-digit'
                 })}
               </div>
-              </>
-              )}
             </div>
           ) :
 

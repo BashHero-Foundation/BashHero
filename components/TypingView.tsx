@@ -11,7 +11,9 @@ import TextCorrecter from "./TextCorrecter";
 import SettingsSidebar from "./settings";
 import CalculatePoints from "@/components/CalculatePoints";
 import { useRef, useState, useEffect } from "react";
-import { Bug, Info, Timer } from "lucide-react";
+import { UserStar, Bug, Info, Timer, CircleCheck, CircleDashed } from "lucide-react";
+import { useLevelProgress } from "@/app/hooks/useLevelProgress";
+import { getLevelStatus } from "./persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import ScreenPopup from "@/components/ScreenPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
@@ -138,6 +140,11 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
         }
     });
 
+    // completion status: passed (full points), partial (finished without full points) or none
+    const savedStats = useLevelProgress();
+    const levelStatus = getLevelStatus(level, savedStats);
+    const bestPoints = savedStats[level.id]?.earnedPoints ?? 0;
+
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
     const [showInfoPopup, setShowInfoPopup] = useState(false);
@@ -182,11 +189,11 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     ]}
                 />
             <a
-                href="https://forms.gle/B2dqfYC1xFTrgpau7"
+                href="https://docs.google.com/forms/d/e/1FAIpQLSePiXV5VF4_8-5J2PwS5nixVkQlk7qmKjtyB3xhX8nZbiJUwQ/viewform?usp=dialog"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Report a bug"
-                title="Report a bug"
+                aria-label="Oceń aplikację"
+                title="Oceń aplikację"
                 className="
                     fixed bottom-8 right-4 z-50
                     inline-flex items-center justify-center gap-2
@@ -199,12 +206,12 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     transition-all duration-200
                 "
             >
-                <Bug size={24} />
+                <UserStar size={24} />
                 <span className="text-sm font-semibold">
-                    Report a bug
+                    Oceń aplikację
                 </span>
             </a>
-            <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={typing.reset} />
+            <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={typing.reset} currentLevelId={level.id} />
 
              <SettingsSidebar
             open={settingsOpen}
@@ -268,6 +275,32 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     </span>
                     )}
 
+                    {levelStatus === "passed" && (
+                        <>
+                            <span className="text-text-neutral/30 mx-1 text-md">|</span>
+                            <span
+                                className="px-3 py-1 rounded-full bg-terminal-success/10 text-terminal-success border border-terminal-success/40 flex items-center gap-1 font-semibold"
+                                title="Wszystkie warunki poziomu zostały spełnione"
+                            >
+                                <CircleCheck size={14} strokeWidth={2.5} />
+                                Zaliczony
+                            </span>
+                        </>
+                    )}
+
+                    {levelStatus === "partial" && (
+                        <>
+                            <span className="text-text-neutral/30 mx-1 text-md">|</span>
+                            <span
+                                className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/40 flex items-center gap-1 font-semibold"
+                                title="Poziom ukończony, ale nie wszystkie warunki zostały spełnione"
+                            >
+                                <CircleDashed size={14} strokeWidth={2.5} />
+                                Częściowo: {bestPoints}/{level.points} pkt
+                            </span>
+                        </>
+                    )}
+
                 </div>
 
                 {level.category === "shortcuts" && (
@@ -329,7 +362,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             {/* SUGGESTION PANEL */}
             <div className="relative"> 
                  {suggestionsOpen && (
-                <div className="absolute z-50 left-5 top-24
+                <div className="absolute z-50 left-5 top-27
                                 rounded-md border border-white/10
                                 bg-[#252525]/95 px-3 py-2
                                 shadow-lg font-mono text-gray-300
@@ -353,6 +386,16 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     </div>
                 </div>
                 )}
+            </div>
+
+            <div className="flex flex-1 mb-1 rounded-full  bg-badge-neutral-bg/80 overflow-hidden">
+                <div
+                    className="h-full rounded-full bg-bg-main transition-all duration-200"
+                    style={{
+                        width: `${((typing.currentIndex + 1) / typing.totalCommands) * 100}%`,
+                        height: 10
+                    }}
+                />
             </div>
 
             {/* TYPING AREA - terminal */}    
@@ -423,7 +466,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 <h3 className="font-bold text-2xl text-text-secondary"> Gratulacje !!</h3>
                 {/* Points*/}
                 <div className="mt-5 font-extrabold tracking-wider"> 
-                    <span className="flex items-baseline gap-2 bg-red-700 bg-clip-text text-transparent"> 
+                    <span className="flex items-baseline gap-2 text-text-secondary"> 
                         <span className=" text-3xl"> {earnedPoints}/{level.points}</span>
                         <span className="text-xl"> punktów</span>
                     </span>
