@@ -11,10 +11,11 @@ import TextCorrecter from "./TextCorrecter";
 import SettingsSidebar from "./settings";
 import CalculatePoints from "@/components/CalculatePoints";
 import { useRef, useState, useEffect } from "react";
-import { UserStar, Bug, Timer, CircleCheck, CircleDashed } from "lucide-react";
+import { UserStar, Bug, Info, Timer, CircleCheck, CircleDashed } from "lucide-react";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
 import { getLevelStatus } from "./persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
+import ScreenPopup from "@/components/ScreenPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn }) {
@@ -146,6 +147,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+    const [showInfoPopup, setShowInfoPopup] = useState(false);
 
     useEffect(() => {
         textareaRef.current?.focus();
@@ -162,6 +164,30 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
     return (
         <div className="flex">
+                <button
+                onClick={() => setShowInfoPopup(true)}
+                className="fixed bottom-8 right-42 z-50
+                    inline-flex items-center justify-center gap-2
+                    rounded-full
+                    bg-bg-tertiary text-text-primary
+                    px-2.5 py-2.5
+                    shadow-xl
+                    hover:opacity-80 hover:scale-105
+                    active:scale-95
+                    transition-all duration-200"
+                >
+                <Info size={24} />
+                </button>
+                  <ScreenPopup
+                isOpen={showInfoPopup}
+                onClose={() => setShowInfoPopup(false)}
+                title="Dodatkowe informacje"
+                message="Uważaj na te grafiki pojawiające się nad poziomem. 
+                Podpowiedź o użyciu skrótu, informuje o jego wymogu by otrzymać czas do zaliczenia poziomu.
+                Licznik TAB informuje o ilości użytych wciśnięć TAB w poziomie."
+                images={["/images/infoPopupImage.png",
+                    ]}
+                />
             <a
                 href="https://docs.google.com/forms/d/e/1FAIpQLSePiXV5VF4_8-5J2PwS5nixVkQlk7qmKjtyB3xhX8nZbiJUwQ/viewform?usp=dialog"
                 target="_blank"
