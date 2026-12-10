@@ -4,6 +4,7 @@ const THEMES = [
   { label: "Default", value: "" },
   { label: "Lavender", value: "theme-lavender" },
   { label: "Autumn", value: "theme-autumn" },
+  { label: "Christmas", value: "theme-christmas" },
   { label: "Olive", value: "theme-olive" },
   { label: "Dark", value: "theme-dark" },
   { label: "Colorblind", value: "theme-colorblind" },
@@ -35,7 +36,14 @@ export default function ThemeDropdown() {
   const handleThemeChange = (value: string) => {
     const root = document.documentElement;
 
-    root.classList.remove("theme-lavender", "theme-autumn", "theme-olive", "theme-dark", "theme-colorblind");
+    root.classList.remove(
+      "theme-lavender", 
+      "theme-autumn", 
+      "theme-olive", 
+      "theme-christmas", 
+      "theme-dark", 
+      "theme-colorblind"
+    );
 
     if (value) {
       root.classList.add(value);
