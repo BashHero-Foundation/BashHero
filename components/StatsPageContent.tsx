@@ -128,18 +128,14 @@ const seconds = duration % 60;
                                 Komplet punktów!
                             </div>
                         )}
-
                     </div>
 
+              {showTypingMetrics && (
+                <>
                       <div className="border-t border-border-separator" />
-
                       {/* Statistics */}
                       <div className={`grid grid-cols-1 sm:grid-cols-2 ${showTypingMetrics ? "" : "sm:grid-cols-1"} gap-4`}>
-
-                          {showTypingMetrics && (
-                              <>
                                   {/* WPM */}
-
                                   <div className="flex flex-col items-center gap-3 rounded-2xl border border-badge-primary-border bg-badge-primary-bg/40 p-5 shadow-lg transition-all duration-300 hover:shadow-xl ">
 
                                   {wpmPassed ? (
@@ -168,9 +164,12 @@ const seconds = duration % 60;
                                               <span className="text-3xl font-bold text-text-secondary">
                                                   {stats.WPM}
                                               </span>
-                                              <span className="text-xs text-text-neutral font-bold">
-                                                  WPM
-                                              </span>
+                                            <span
+                                            title="Szybkość pisania w słowach na minutę (1 słowo = 5 znaków). Wzór: (liczba znaków / 5) / czas w minutach."
+                                            className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                                            >
+                                            WPM
+                                            </span>
                                           </div>
                                       </div>
 
@@ -215,9 +214,12 @@ const seconds = duration % 60;
                                           </div>
                                       </div>
 
-                                      <span className="text-lg font-semibold text-text-secondary">
-                                          Dokładność
-                                      </span>
+                                            <span
+                                            title="Procent znaków wpisanych bez błędu. Poprawione błędy też się liczą. Wzór: (liczba znaków - błędy) / liczba znaków × 100%."
+                                            className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                                            >
+                                            Dokładność
+                                            </span>
 
                                       <span className="text-lg text-text-neutral font-medium">
                                           Wymagane: {level.min_accuracy}%
@@ -239,10 +241,6 @@ const seconds = duration % 60;
                                         {stats.Errors}
                                     </span>
                                 </div>
-                              </>
-                          )}
-
-                          
                           {/* Duration */}
                           <div className="sm:col-span-2 flex items-center justify-center-safe gap-5 p-2">
                               <div className="flex items-center gap-3">
@@ -262,6 +260,9 @@ const seconds = duration % 60;
   
                       </div>
 
+                  </>
+                  )}
+
                       {/* Timestamp */}
                       <div className="pt-5 text-center">
                           <span className="text-sm text-text-neutral">
@@ -275,7 +276,6 @@ const seconds = duration % 60;
                               })}
                           </span>
                       </div>
-
                   </div>
               ) : (
 

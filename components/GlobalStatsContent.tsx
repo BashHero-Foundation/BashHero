@@ -120,7 +120,6 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                   />
 
                 </div>
-
               </div>
             </section>
 
@@ -164,9 +163,12 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
                       <Gauge size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-xl tracking-wide font-semibold text-text-secondary">
-                      Średni WPM
-                    </p>
+                    <span
+                        title="Średnia szybkość pisania z ukończonych poziomów, w słowach na minutę (1 słowo = 5 znaków). Wzór dla poziomu: (liczba znaków / 5) / czas w minutach."
+                        className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                      >
+                        Średni WPM
+                      </span>
                   </div>
 
                   <div className="mt-4 flex justify-center gap-1.5">
@@ -200,9 +202,12 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
                       <Target size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-xl tracking-wide font-semibold text-text-secondary">
+                    <span
+                      title="Średnia dokładność z ukończonych poziomów. Poprawione błędy też się liczą. Wzór dla poziomu: (liczba znaków - błędy) / liczba znaków × 100%."
+                      className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                    >
                       Średnia dokładność
-                    </p>
+                    </span>
                   </div>
 
                   <div className="mt-4 flex justify-center gap-1.5">
