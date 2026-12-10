@@ -314,6 +314,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                         {typing.currentIndex + 1}/{typing.totalCommands}
                     </span>
 
+                    {level.category !== "shortcuts" &&
                     <div className="inline-flex items-center gap-3 px-4 py-2 rounded-xl">
                         <span className="text-lg font-semibold text-text-neutral tracking-wide">TAB:</span>
                         <span className="inline-flex items-center justify-center w-10 h-8 text-md
@@ -323,6 +324,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                         </span>
 
                     </div>
+                    }
 
 
                 </div>

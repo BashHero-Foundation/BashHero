@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Timer } from "lucide-react";
 
 type LiveTimerObjectProps = {
@@ -14,15 +14,27 @@ export default function LiveTimerObject({ penaltyTime, timeLabel }: LiveTimerObj
         version: 0,
         amount: 0,
     });
+    
+    const previousPenaltyTime = useRef(penaltyTime);
 
-    if (penaltyTime !== feedback.penaltyTime) {
-        const added = penaltyTime > feedback.penaltyTime;
-        setFeedback({
-            penaltyTime,
-            version: added ? feedback.version + 1 : 0,
-            amount: added ? penaltyTime - feedback.penaltyTime : 0,
-        });
-    }
+    useEffect(() => {
+        const previous = previousPenaltyTime.current;
+        previousPenaltyTime.current = penaltyTime;
+
+        if (penaltyTime > previous) {
+            setFeedback((current) => ({
+                penaltyTime,
+                version: current.version + 1,
+                amount: penaltyTime - previous,
+            }));
+        } else if (penaltyTime < previous) {
+            setFeedback({
+                penaltyTime,
+                version: 0,
+                amount: 0,
+            });
+        }
+    }, [penaltyTime]);
 
     useEffect(() => {
         if (feedback.amount === 0) return;
@@ -38,7 +50,7 @@ export default function LiveTimerObject({ penaltyTime, timeLabel }: LiveTimerObj
         <div className={`relative inline-flex items-center gap-3 ${feedback.amount > 0 ? "text-terminal-wrong" : "text-text-neutral"} transition-colors duration-300 motion-reduce:transition-none`}>
             <span
                 key={feedback.version}
-                className={feedback.amount > 0 ? "penalty-shake" : ""}
+                className={`inline-block ${feedback.amount > 0 ? "penalty-shake" : ""}`}
             >
                 <Timer size={25} strokeWidth={2} aria-hidden="true" />
             </span>
