@@ -5,7 +5,7 @@
     {
       "id": "28",
       "title": "28 Ctrl+A - szybkie przejście na początek linii",
-      "description": "Używaj skrótu klawiszowego Ctrl+A, aby szybko przejść na początek linii i poprawić komendę. Za używanie strzałek dostaniesz karne sekundy.",
+      "description": "Używaj skrótu klawiszowego Ctrl+A, aby szybko przejść na początek linii i poprawić komendę. Za używanie strzałek dostaniesz karne sekundy, kilkukrotne otrzymanie kary obniży ilość punktów o połowę!",
       "autocomplete": false,
       "difficulty": "easy",
       "category": "shortcuts",
@@ -25,7 +25,7 @@
     {
       "id": "29",
       "title": "29 Ctrl+E - szybkie przejście na koniec linii",
-      "description": "Używaj skrótu klawiszowego Ctrl+E, aby szybko przejść na koniec linii i poprawić komendę. Za używanie strzałek dostaniesz karne sekundy.",
+      "description": "Używaj skrótu klawiszowego Ctrl+E, aby szybko przejść na koniec linii i poprawić komendę. Za używanie strzałek dostaniesz karne sekundy, kilkukrotne otrzymanie kary obniży ilość punktów o połowę!",
       "autocomplete": false,
       "difficulty": "easy",
       "category": "shortcuts",
@@ -46,9 +46,9 @@
     {
       "id": "30",
       "title": "30 Alt+F - szybkie przejście do następnego słowa",
-      "description": "Używaj skrótu klawiszowego Alt+F, aby szybko przechodzić do końca następnego słowa i poprawiać komendy. Za używanie strzałek dostaniesz karne sekundy.",
+      "description": "Używaj skrótu klawiszowego Alt+F, aby szybko przechodzić do końca następnego słowa i poprawiać komendy. Za używanie strzałek dostaniesz karne sekundy, kilkukrotne otrzymanie kary obniży ilość punktów o połowę! Wskazówka: czasami lepiej użyć delete lub backspace, aby usunąć niepotrzebne znaki.",
       "autocomplete": false,
-      "difficulty": "easy",
+      "difficulty": "medium",
       "category": "shortcuts",
       "points": 4,
       "min_wpm": 0,
@@ -62,7 +62,54 @@
         { "initialText": "cat konfiguracja/stary.conf", "text": "cat konfiguracja/nowy.conf" },
         { "initialText": "rm projekty/testy/tymczasowy.log", "text": "rm projekty/testy/wazny.log" }
       ]
-    }
+    }, 
+    {
+      "id": "31",
+      "title": "31 Alt+B - szybkie przejście do poprzedniego słowa",
+      "description": "Używaj skrótu klawiszowego Alt+B, aby szybko przechodzić do początku poprzedniego słowa i poprawiać komendy. Za używanie strzałek dostaniesz karne sekundy, kilkukrotne otrzymanie kary obniży ilość punktów o połowę! Wskazówka: czasami lepiej użyć delete lub backspace, aby usunąć niepotrzebne znaki.",
+      "autocomplete": false,
+      "difficulty": "medium",
+      "category": "shortcuts",
+      "points": 4,
+      "min_wpm": 0,
+      "min_accuracy": 0,
+      "required_shortcuts": ["Alt+B"],
+      "initial_cursor": "end",
+      "commands": [
+        { "initialText": "mkdir /home/user/projekty/nowy_projekt", "text": "mkdir /home/user/projekty/stary_projekt" },
+        { "initialText": "cp Downloads/raport.pdf documents/", "text": "cp Downloads/raport_projekt.pdf documents/" },
+        { "initialText": "mv projekty/pogoda.sh /home/projekty", "text": "mv projekty/pogoda.ps1 /home/user2/projekty" },
+        { "initialText": "cat /var/logs/apache2/error.log", "text": "cat /var/log/nginx/error.log" },
+        { "initialText": "rem projekt_stary/config.txt", "text": "rm projekt_nowy/config.txt" }
+      ]
+    },
+
+    {
+      "id": "32",
+      "title": "32 Ten ostatni",
+      "description": "Wykorzystuj poznane skróty Ctrl+A, Ctrl+E, Alt+B i Alt+F, aby szybko poruszać się po linii i poprawiać komendy. Dobieraj odpowiedni skrót do aktualnej pozycji kursora. Za używanie strzałek dostaniesz karne sekundy, kilkukrotne otrzymanie kary obniży ilość punktów o połowę!",
+      "autocomplete": false,
+      "difficulty": "hard",
+      "category": "shortcuts",
+      "points": 10,
+      "min_wpm": 0,
+      "min_accuracy": 0,
+      "required_shortcuts": ["Ctrl+A", "Ctrl+E", "Alt+B", "Alt+F"],
+      "initial_cursor": "end",
+      "commands": [
+        { "initialText": "mkdir stare_projekty", "text": "mkdir -p nowe_projekty/testy" },
+        { "initialText": "cp raport.txt backup/raport.txt", "text": "cp -v raport_final.txt backup/raport.txt" },
+        { "initialText": "mv stare_dane.csv archiwum/", "text": "mv -i nowe_dane.csv archiwum/" },
+        { "initialText": "cat config_old.txt", "text": "cat -n config_new.txt > wynik.txt" },
+        { "initialText": "tar -czvf backup.tar.gz projekt/", "text": "tar -xzvf archive.tar.gz projekt/" },
+        { "initialText": "chmod +x stary_skrypt.sh", "text": "sudo chmod 755 nowy_skrypt.sh" },
+        { "initialText": "ls -la dokumenty/stare", "text": "ls -lh dokumenty/nowe/" },
+        { "initialText": "cp dane.txt kopia.txt", "text": "mv -v nowe_dane.txt archiwum.txt" }
+      ]
+  }
+
+
+
 
   ]
 }

@@ -227,7 +227,11 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
             <div className="flex flex-col items-center mb-5 gap-2">
                 <h1 className="text-3xl font-bold text-text-secondary"> { level.title } </h1>
-                <p className="text-text-neutral"> { level.description }</p>
+                <div className="w-full max-w-4xl px-2">
+                    <p className="text-center text-md leading-relaxed text-text-neutral">
+                        {level.description}
+                    </p>
+                </div>
 
                 {/* BADGES */}
                 <div className="flex flex-wrap gap-2 mt-4 items-center font-mono text-xs">
@@ -293,7 +297,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 </div>
 
                 {level.category === "shortcuts" && (
-                <div className="flex flex-col items-center justify-center gap-2 mt-5 w-full">
+                <div className="flex flex-col items-center justify-center gap-2 mt-2 w-full">
                     <div className="flex flex-wrap gap-2 items-center justify-center"> 
                     <p className="text-text-neutral font-medium">Wykorzystaj: </p>
                     {level.required_shortcuts?.map((shortcut) => (
@@ -414,7 +418,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 )}
 
                 {/* Container for terminal workspace */} 
-                <div className="font-mono text-xl px-4 py-6 overflow-y-auto overflow-x-hidden">
+                <div className="font-mono text-xl px-4 py-6 overflow-hidden">
 
                     <div className="flex">
                         <span className="text-green-600 mr-4 shrink-0 select-none whitespace-pre">❯❯</span>

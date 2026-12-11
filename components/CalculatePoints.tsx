@@ -13,7 +13,8 @@ export default function CalculatePoints(
       return Math.round(maxPoints * 0.5);
   }
 
-  if (isShortcutsLevel && penaltyTime > 4) {
+  // if got penalty more than 10 times then half points
+  if (isShortcutsLevel && penaltyTime > 20) {
       return Math.round(maxPoints * 0.5);
   }
 
