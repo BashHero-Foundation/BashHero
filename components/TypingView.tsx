@@ -17,6 +17,7 @@ import { useLevelProgress } from "@/app/hooks/useLevelProgress";
 import { getLevelStatus } from "./persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
+import { moveToStart, moveToEnd, moveToNextWord, moveToPreviousWord } from "@/app/terminalShortcuts";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn }) {
 
@@ -68,19 +69,26 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
         handleCtrlA: () => {
             const textarea = textareaRef.current;
-
             if (!textarea) return;
-
-            textarea.setSelectionRange(0, 0);
+            moveToStart(textarea);
         },
 
         handleCtrlE: () => {
             const textarea = textareaRef.current;
-
             if (!textarea) return;
+            moveToEnd(textarea);
+        },
 
-            const end = textarea.value.length;
-            textarea.setSelectionRange(end, end);
+        handleAltF: () => {
+            const textarea = textareaRef.current;
+            if (!textarea) return;
+            moveToNextWord(textarea);
+        },
+
+        handleAltB: () => {
+            const textarea = textareaRef.current;
+            if (!textarea) return;
+            moveToPreviousWord(textarea);
         },
 
         handleAutocomplete: () => {
@@ -165,7 +173,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
     const position = level.initial_cursor === "start" ? 0 : textarea.value.length;
     textarea.setSelectionRange(position, position);
-    }, [level.id, level.initial_cursor, typing.currentIndex]);
+    }, [level.id, level.initial_cursor, typing.currentIndex, typing.resetCount]);
 
     return (
         <div className="flex">

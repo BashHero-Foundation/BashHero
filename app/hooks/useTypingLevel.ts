@@ -7,6 +7,7 @@ import { pathCommands } from "../commandOptions";
 
 export function useTypingLevel(commands: Command[], autocompleteEnabled = true) {
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [resetCount, setResetCount] = useState(0);
     const [text, setText] = useState(commands[0]?.initialText ?? "");
     const [startTime, setStartTime] = useState<number | null>(null);
     const [duration, setDuration] = useState(0);
@@ -215,6 +216,7 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
     const reset = () => {
         setText(commands[0]?.initialText ?? "");
         setCurrentIndex(0);
+        setResetCount(prev => prev + 1);
         setStartTime(null);
         setDuration(0);
         setPenaltyTime(0);
@@ -241,6 +243,7 @@ export function useTypingLevel(commands: Command[], autocompleteEnabled = true) 
         startTime,
         currentCommand,
         currentIndex,
+        resetCount,
         totalCommands: commands.length,
         isFinished
     };

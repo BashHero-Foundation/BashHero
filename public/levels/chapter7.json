@@ -41,6 +41,28 @@
         { "initialText": "cat plik.txt", "text": "cat plik.txt > wynik.txt" },
         { "initialText": "mkdir -p", "text": "mkdir -p projekty/nowy_projekt/src" }
       ]
+    },
+
+    {
+      "id": "30",
+      "title": "30 Alt+F - szybkie przejście do następnego słowa",
+      "description": "Używaj skrótu klawiszowego Alt+F, aby szybko przechodzić do końca następnego słowa i poprawiać komendy. Za używanie strzałek dostaniesz karne sekundy.",
+      "autocomplete": false,
+      "difficulty": "easy",
+      "category": "shortcuts",
+      "points": 4,
+      "min_wpm": 0,
+      "min_accuracy": 0,
+      "required_shortcuts": ["Alt+F"],
+      "initial_cursor": "start",
+      "commands": [
+        { "initialText": "mkdir projekty/stare/projekt", "text": "mkdir projekty/nowe/projekt" },
+        { "initialText": "cp dokumenty/raport.txt kopia/raport.txt", "text": "cp archiwum/raport.txt kopia/raport.txt" },
+        { "initialText": "mv backup/stary_plik.tar.gz archiwum/", "text": "mv backup/nowy_plik.tar.gz archiwum/" },
+        { "initialText": "cat konfiguracja/stary.conf", "text": "cat konfiguracja/nowy.conf" },
+        { "initialText": "rm projekty/testy/tymczasowy.log", "text": "rm projekty/testy/wazny.log" }
+      ]
     }
+
   ]
 }
