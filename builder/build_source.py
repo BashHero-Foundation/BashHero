@@ -7,7 +7,8 @@ ROOT = HERE.parent
 OUT  = HERE / "source.bundle.js"
 
 EXCLUDED_DIRS = {"node_modules", ".next", ".git", "dist", "out", "build",
-                 ".turbo", ".cache", "builder", ".vercel", ".idea", ".vscode"}
+                 ".turbo", ".cache", "builder", ".vercel", ".idea", ".vscode",
+                 "tests"}
 EXCLUDED_FILES = {".DS_Store", "Thumbs.db", ".env.local"}
 TEXT_EXTS = {".json", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html",
              ".css", ".scss", ".md", ".txt", ".xml", ".ps1", ".yml", ".yaml",

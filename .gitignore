@@ -19,6 +19,8 @@
 
 # production
 /build
+builder/source.bundle.js
+builder/templates.bundle.js
 
 # misc
 .DS_Store
