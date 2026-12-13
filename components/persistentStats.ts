@@ -127,6 +127,14 @@ export async function getTotalTime(): Promise<string> {
     return getScormTotalTime();
 }
 
+export async function getTotalTimeSeconds(): Promise<number> {
+    const totalTime = await getScormTotalTime();
+
+    const [hours, minutes, seconds] = totalTime.split(":").map(Number);
+
+    return hours * 3600 + minutes * 60 + seconds;
+}
+
 export async function setSessionTime(sessionTime: string) {
     await setScormSessionTime(sessionTime)
 }

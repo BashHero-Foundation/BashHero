@@ -100,7 +100,7 @@ export default function Home() {
 
     if (selectedLevelId === null && statsPage) {
         return (
-            <GlobalStatsContent chapters={chapters} navigateFn={navigateFn} />
+            <GlobalStatsContent chapters={chapters} navigateFn={navigateFn} sessionSeconds={sessionSeconds} />
         );
     }
 
