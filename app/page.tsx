@@ -6,6 +6,7 @@ import StartView from "@/components/StartView";
 import { StatsPageContent } from "@/components/StatsPageContent";
 import Loading from "./loading";
 import { GlobalStatsContent } from "@/components/GlobalStatsContent";
+import { getTotalTime, setSessionTime } from "./scorm/scorm_database";
 
 export default function Home() {
     const [levels, setLevels] = useState<Level[]>([]);
@@ -14,9 +15,15 @@ export default function Home() {
     const [selectedLevelId, setSelectedLevelId] = useState<string | null>(null);
     const [statsPage, setStatsPage] = useState<boolean>(false);
 
+    const [timing, setTiming] = useState<string>();
+
     useEffect(() => {
         async function loadAllLevels() {
             setLoading(true);
+
+            await setSessionTime("01:02:03.04");
+
+            setTiming(await getTotalTime());
 
             const manifestResponse = await fetch(`./levels_manifest.json`);
             const levelsPaths: string[] = await manifestResponse.json();
@@ -107,7 +114,10 @@ export default function Home() {
         }
     } else {
         return (
-            <StartView firstLevelId={levels[0].id} navigateFn={navigateFn} />
+            <>
+                <p>{timing}</p>
+                <StartView firstLevelId={levels[0].id} navigateFn={navigateFn} />
+            </>
         );
     }
 }

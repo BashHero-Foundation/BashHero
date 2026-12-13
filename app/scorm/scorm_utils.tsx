@@ -13,6 +13,9 @@ export const SCORM_FIELDS = {
     SCORE_MAX: "cmi.core.score.max",
     SCORE_MIN: "cmi.core.score.min",
 
+    TOTAL_TIME: "cmi.core.total_time",
+    SESSION_TIME: "cmi.core.session_time",
+
     // INTERACTION_ID: (n: number) => `cmi.interactions.${n}.id` as const,
     // INTERACTION_TYPE: (n: number) => `cmi.interactions.${n}.type` as const,
     // INTERACTION_RESULT: (n: number) => `cmi.interactions.${n}.result` as const,

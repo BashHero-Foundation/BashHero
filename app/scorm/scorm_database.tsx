@@ -81,6 +81,14 @@ function expandKeysScormStorageStruct(
     return scormStorageStruct;
 }
 
+export async function getTotalTime(): Promise<string> {
+    return await scormGet(SCORM_FIELDS.TOTAL_TIME);
+}
+
+export async function setSessionTime(sessionTime: string) {
+    await scormSet(SCORM_FIELDS.SESSION_TIME, sessionTime);
+}
+
 async function getScormStorageStruct(): Promise<ScormStorageStruct> {
     const compressed = await scormGet(SCORM_FIELDS.SUSPEND_DATA);
     const suspendStorageString =
