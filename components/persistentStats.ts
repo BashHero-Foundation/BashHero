@@ -1,7 +1,9 @@
 import {
     getScormAllLevelStats,
     getScormLevelStats,
+    getScormTotalTime,
     saveScormLevelStats,
+    setScormSessionTime,
 } from "@/app/scorm/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
 import { allLevels } from "@/app/levelsUtils";
@@ -119,4 +121,20 @@ export async function getAllLevelStats(): Promise<Record<string, LevelStats>> {
 
     const allStats = await getScormAllLevelStats();
     return allStats;
+}
+
+export async function getTotalTime(): Promise<string> {
+    return getScormTotalTime();
+}
+
+export async function getTotalTimeSeconds(): Promise<number> {
+    const totalTime = await getScormTotalTime();
+
+    const [hours, minutes, seconds] = totalTime.split(":").map(Number);
+
+    return hours * 3600 + minutes * 60 + seconds;
+}
+
+export async function setSessionTime(sessionTime: string) {
+    await setScormSessionTime(sessionTime)
 }

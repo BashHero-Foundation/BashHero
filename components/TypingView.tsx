@@ -18,12 +18,12 @@ import TutorialPopup from "@/components/TutorialPopup";
 import ScreenPopup from "@/components/ScreenPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
 
-export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn }) {
+export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
 
     // main typing (level) logic hook
-    const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false);
-        
-    // realtime timer hook  
+    const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false, addSessionTime);
+
+    // realtime timer hook
     const liveTime = useLiveTimer(typing.startTime, typing.isFinished);
 
     // blocking shortcuts hook
@@ -182,7 +182,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 isOpen={showInfoPopup}
                 onClose={() => setShowInfoPopup(false)}
                 title="Dodatkowe informacje"
-                message="Uważaj na te grafiki pojawiające się nad poziomem. 
+                message="Uważaj na te grafiki pojawiające się nad poziomem.
                 Podpowiedź o użyciu skrótu, informuje o jego wymogu by otrzymać czas do zaliczenia poziomu.
                 Licznik TAB informuje o ilości użytych wciśnięć TAB w poziomie."
                 images={["/images/infoPopupImage.png",
@@ -224,7 +224,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             <TutorialPopup
                 storageKey="tutorial-popup"
                 title="Witaj w Bash Hero!"
-                message={`Wykonuj zadania, wpisując komendy w terminalu na środku ekranu. 
+                message={`Wykonuj zadania, wpisując komendy w terminalu na środku ekranu.
                     Twoim celem jest jak najszybsze i poprawne przepisanie wszystkich komend.
                     Po lewej stronie znajdziesz listę poziomów.
                     Możesz ją rozwinąć i wybrać zadanie.
@@ -252,8 +252,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     </span>
 
                     <span className="text-text-neutral/30 mx-1 text-md">|</span>
-                    
-                    
+
+
                     {level.category !== "shortcuts" && (
                         <>
                             <span className="px-3 py-1 rounded-full bg-badge-neutral-bg/40 text-text-secondary border border-badge-neutral-border/20 flex items-center gap-1">
@@ -305,7 +305,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
                 {level.category === "shortcuts" && (
                 <div className="flex flex-col items-center justify-center gap-2 mt-5 w-full">
-                    <div className="flex flex-wrap gap-2 items-center justify-center"> 
+                    <div className="flex flex-wrap gap-2 items-center justify-center">
                     <p className="text-text-neutral font-medium">Wykorzystaj: </p>
                     {level.required_shortcuts?.map((shortcut) => (
                         <span
@@ -358,9 +358,9 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             </div>
 
             </div>
-            
+
             {/* SUGGESTION PANEL */}
-            <div className="relative"> 
+            <div className="relative">
                  {suggestionsOpen && (
                 <div className="absolute z-50 left-5 top-27
                                 rounded-md border border-white/10
@@ -375,8 +375,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
                     <div className="flex flex-wrap gap-x-4.5 gap-y-1.5 mt-2 pr-5">
                         {autocompletePaths.map((path) => (
-                            <div 
-                                key={path} 
+                            <div
+                                key={path}
                                 className="text-ellipsis text-md whitespace-nowrap
                                             max-w-full truncate"
                             >
@@ -398,9 +398,9 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 />
             </div>
 
-            {/* TYPING AREA - terminal */}    
-            <div 
-            className="relative flex flex-col w-full h-full max-h-60  rounded-xl overflow-hidden 
+            {/* TYPING AREA - terminal */}
+            <div
+            className="relative flex flex-col w-full h-full max-h-60  rounded-xl overflow-hidden
             bg-terminal-bg shadow-2xl focus-within:shadow-sm transition duration-300"
             onMouseDown={(e) => {
                 e.preventDefault();
@@ -422,7 +422,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     </p>
                 )}
 
-                {/* Container for terminal workspace */} 
+                {/* Container for terminal workspace */}
                 <div className="font-mono text-xl px-4 py-6 overflow-y-auto overflow-x-hidden">
 
                     <div className="flex">
@@ -465,8 +465,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 <h3 className="font-bold text-base text-text-neutral"> Aby przejść dalej nacisnij ENTER lub strzałkę</h3>
                 <h3 className="font-bold text-2xl text-text-secondary"> Gratulacje !!</h3>
                 {/* Points*/}
-                <div className="mt-5 font-extrabold tracking-wider"> 
-                    <span className="flex items-baseline gap-2 text-text-secondary"> 
+                <div className="mt-5 font-extrabold tracking-wider">
+                    <span className="flex items-baseline gap-2 text-text-secondary">
                         <span className=" text-3xl"> {earnedPoints}/{level.points}</span>
                         <span className="text-xl"> punktów</span>
                     </span>
@@ -488,7 +488,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
                 </div>
             )}
-            
+
         </div>
     );
 }

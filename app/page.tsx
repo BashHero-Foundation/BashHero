@@ -6,6 +6,7 @@ import StartView from "@/components/StartView";
 import { StatsPageContent } from "@/components/StatsPageContent";
 import Loading from "./loading";
 import { GlobalStatsContent } from "@/components/GlobalStatsContent";
+import { setSessionTime } from "@/components/persistentStats";
 
 export default function Home() {
     const [levels, setLevels] = useState<Level[]>([]);
@@ -13,6 +14,24 @@ export default function Home() {
     const [loading, setLoading] = useState<boolean>(true);
     const [selectedLevelId, setSelectedLevelId] = useState<string | null>(null);
     const [statsPage, setStatsPage] = useState<boolean>(false);
+    const [sessionSeconds, setSessionSeconds] = useState(0);
+
+    function addSessionTime(seconds: number) {
+        setSessionSeconds((previous) => previous + seconds);
+    }
+
+    useEffect(() => {
+        const hours = Math.floor(sessionSeconds / 3600);
+        const minutes = Math.floor(sessionSeconds / 60) % 60;
+        const wholeSeconds = Math.floor(sessionSeconds) % 60;
+        const hundredths = (sessionSeconds * 100) % 100;
+
+        const pad = (value: number) => String(value).padStart(2, "0");
+
+        setSessionTime(
+            `${pad(hours)}:${pad(minutes)}:${pad(wholeSeconds)}.${pad(hundredths)}`,
+        );
+    }, [sessionSeconds]);
 
     useEffect(() => {
         async function loadAllLevels() {
@@ -81,7 +100,7 @@ export default function Home() {
 
     if (selectedLevelId === null && statsPage) {
         return (
-            <GlobalStatsContent chapters={chapters} navigateFn={navigateFn} />
+            <GlobalStatsContent chapters={chapters} navigateFn={navigateFn} sessionSeconds={sessionSeconds} />
         );
     }
 
@@ -102,6 +121,7 @@ export default function Home() {
                     nextLevelId={nextLevelId}
                     chapters={chapters}
                     navigateFn={navigateFn}
+                    addSessionTime={addSessionTime}
                 />
             );
         }
