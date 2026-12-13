@@ -121,6 +121,44 @@
         </button>
       </section>
 
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <h2>Mock filesystem</h2>
+            <p>Directory tree used by the runtime for autocomplete suggestions.</p>
+          </div>
+          <button id="resetFilesystemBtn" class="danger">Reset filesystem</button>
+        </div>
+
+        <label>
+          Home directory
+          <input id="homeDirectoryInput" type="text" placeholder="/home/student">
+        </label>
+
+        <div id="fsTree" class="fs-tree"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <h2>Commands</h2>
+            <p>One command per line.</p>
+          </div>
+          <button id="resetCommandsBtn" class="danger">Reset commands</button>
+        </div>
+
+        <div class="commands-grid">
+          <label>
+            Commands
+            <textarea id="commandsInput" rows="18" spellcheck="false"></textarea>
+          </label>
+          <label>
+            Path commands
+            <textarea id="pathCommandsInput" rows="18" spellcheck="false"></textarea>
+          </label>
+        </div>
+      </section>
+
       <section class="panel preview-panel">
         <details>
           <summary>Preview generated JSON</summary>

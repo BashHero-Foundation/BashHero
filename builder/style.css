@@ -398,4 +398,63 @@ footer {
     grid-column: 2;
     justify-content: flex-end;
   }
+  .fs-row {
+    grid-template-columns: 1.2em minmax(0, 1fr);
+  }
+  .fs-actions {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+}
+
+#homeDirectoryInput {
+  max-width: 400px;
+}
+
+.commands-grid textarea {
+  font-family: ui-monospace, SFMono-Regular, Consolas,
+    "Liberation Mono", monospace;
+  font-size: .85rem;
+  resize: vertical;
+  min-height: 200px;
+  max-height: 500px;
+}
+
+.fs-row {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.fs-row:hover {
+  background: #f4f6f9;
+}
+
+.fs-icon {
+  text-align: center;
+}
+
+.fs-name-input {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.fs-name-input:hover,
+.fs-name-input:focus {
+  border-color: #cbd2dc;
+  background: #fff;
+}
+
+.fs-actions {
+  display: flex;
+  gap: 4px;
 }
