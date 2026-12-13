@@ -81,11 +81,11 @@ function expandKeysScormStorageStruct(
     return scormStorageStruct;
 }
 
-export async function getTotalTime(): Promise<string> {
+export async function getScormTotalTime(): Promise<string> {
     return await scormGet(SCORM_FIELDS.TOTAL_TIME);
 }
 
-export async function setSessionTime(sessionTime: string) {
+export async function setScormSessionTime(sessionTime: string) {
     await scormSet(SCORM_FIELDS.SESSION_TIME, sessionTime);
 }
 
