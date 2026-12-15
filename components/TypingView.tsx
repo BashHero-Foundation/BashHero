@@ -27,7 +27,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     const liveTime = useLiveTimer(typing.startTime, typing.isFinished);
 
     // blocking shortcuts hook
-    const { handleKeyDown } = useKeyboardShortcuts({
+    const { handleKeyDown, handleBeforeInput } = useKeyboardShortcuts({
         handleEnter: () => {
             if (isShutdown) return;
 
@@ -441,6 +441,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                             value={typing.text}
                             onChange={typing.handleChange}
                             onKeyDown={handleKeyDown}
+                            onBeforeInput={handleBeforeInput}
                             spellCheck="false"
                             wrap="soft"
                             className="relative z-10 w-full bg-transparent text-transparent focus:outline-none resize-none
