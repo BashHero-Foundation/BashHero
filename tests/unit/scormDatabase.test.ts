@@ -1,7 +1,12 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { setScormLevelWpm } from "@/app/scorm/scorm_database";
+import {
+  setScormLevelWpm,
+  saveScormLevelStats,
+  getScormLevelStats,
+} from "@/app/scorm/scorm_database";
 import { fakeLms } from "../helpers/fakeLms";
 import { allLevels } from "@/app/levelsUtils";
+import type { LevelStats } from "@/app/types";
 
 describe("scorm_database", () => {
   afterEach(() => {
@@ -91,5 +96,48 @@ describe("scorm_database", () => {
       expect(lms["cmi.core.lesson_status"]).toBe("passed");
       expect(lms["cmi.core.score.raw"]).toBe("1");
     });
+  });
+
+  describe("saveScormLevelStats and getScormLevelStats", () => {
+    it("saves and retrieves the same stats except tabs", async () => {
+      const lms = fakeLms();
+
+      const stats: LevelStats = {
+        levelId: "1",
+        duration: 10,
+        WPM: 30,
+        Errors: 3,
+        Accuracy: 67,
+        earnedPoints: 5,
+        timestamp: "2026-11-11T12:00:00.000Z",
+      };
+
+      await saveScormLevelStats(stats);
+      const retrieved = await getScormLevelStats("1");
+
+      expect(retrieved).toEqual(stats);
+    });
+
+    it.fails(
+      "keeps the Tabs field (known bug: Tabs is missing from SCORM short keys)",
+      async () => {
+        const lms = fakeLms();
+
+        const stats: LevelStats = {
+          levelId: "1",
+          duration: 10,
+          WPM: 30,
+          Errors: 3,
+          Accuracy: 67,
+          earnedPoints: 5,
+          Tabs: 2,
+          timestamp: "2026-11-11T12:00:00.000Z",
+        };
+        await saveScormLevelStats(stats);
+        const retrieved = await getScormLevelStats("1");
+
+        expect(retrieved).toEqual(stats); // fails because Tabs is missing from retrieved
+      },
+    );
   });
 });
