@@ -3,10 +3,11 @@ import {
   setScormLevelWpm,
   saveScormLevelStats,
   getScormLevelStats,
+  getScormAllLevelStats,
 } from "@/app/scorm/scorm_database";
 import { fakeLms } from "../helpers/fakeLms";
 import { allLevels } from "@/app/levelsUtils";
-import type { LevelStats } from "@/app/types";
+import { makeStats } from "../helpers/makeStats";
 
 describe("scorm_database", () => {
   afterEach(() => {
@@ -102,15 +103,7 @@ describe("scorm_database", () => {
     it("saves and retrieves the same stats except tabs", async () => {
       const lms = fakeLms();
 
-      const stats: LevelStats = {
-        levelId: "1",
-        duration: 10,
-        WPM: 30,
-        Errors: 3,
-        Accuracy: 67,
-        earnedPoints: 5,
-        timestamp: "2026-11-11T12:00:00.000Z",
-      };
+      const stats = makeStats("1");
 
       await saveScormLevelStats(stats);
       const retrieved = await getScormLevelStats("1");
@@ -123,21 +116,42 @@ describe("scorm_database", () => {
       async () => {
         const lms = fakeLms();
 
-        const stats: LevelStats = {
-          levelId: "1",
-          duration: 10,
-          WPM: 30,
-          Errors: 3,
-          Accuracy: 67,
-          earnedPoints: 5,
-          Tabs: 2,
-          timestamp: "2026-11-11T12:00:00.000Z",
-        };
+        const stats = makeStats("1", { Tabs: 2 });
         await saveScormLevelStats(stats);
         const retrieved = await getScormLevelStats("1");
 
         expect(retrieved).toEqual(stats); // fails because Tabs is missing from retrieved
       },
     );
+
+    it("keeps previously saved levels when saving a new level", async () => {
+      const lms = fakeLms();
+
+      const stats1 = makeStats("1", { WPM: 20 });
+      const stats2 = makeStats("2", { WPM: 67 });
+
+      await saveScormLevelStats(stats1);
+      await saveScormLevelStats(stats2);
+
+      const all = await getScormAllLevelStats();
+      expect(all).toEqual({
+        "1": stats1,
+        "2": stats2,
+      });
+    });
+
+    it("returns null when retrieving stats for a level that has not been saved", async () => {
+      const lms = fakeLms();
+
+      const retrieved = await getScormLevelStats("1");
+
+      expect(retrieved).toBeNull();
+
+      const stats = makeStats("1");
+      await saveScormLevelStats(stats);
+
+      const retrieved2 = await getScormLevelStats("2");
+      expect(retrieved2).toBeNull();
+    });
   });
 });
