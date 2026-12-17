@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { setScormLevelWpm } from "@/app/scorm/scorm_database";
 import { fakeLms } from "../helpers/fakeLms";
+import { allLevels } from "@/app/levelsUtils";
 
 describe("scorm_database", () => {
   afterEach(() => {
@@ -65,6 +66,30 @@ describe("scorm_database", () => {
       expect(lms["cmi.objectives._count"]).toBe("1");
       expect(lms["cmi.objectives.0.status"]).toBe("passed");
       expect(lms["cmi.objectives.0.score.raw"]).toBe("-1");
+    });
+  });
+
+  describe("updateScormGlobalScore", () => {
+    it("marks the course as incomplete with a partial score when not all levels are passed", async () => {
+      const lms = fakeLms();
+
+      await setScormLevelWpm(allLevels[0].id, 40);
+
+      expect(lms["cmi.core.lesson_status"]).toBe("incomplete");
+      expect(lms["cmi.core.score.raw"]).toBe(String(1 / allLevels.length));
+      expect(lms["cmi.core.score.min"]).toBe("0");
+      expect(lms["cmi.core.score.max"]).toBe("1");
+    });
+
+    it("marks the course as passed with full score when all levels are passed", async () => {
+      const lms = fakeLms();
+
+      for (const level of allLevels) {
+        await setScormLevelWpm(level.id, 40);
+      }
+
+      expect(lms["cmi.core.lesson_status"]).toBe("passed");
+      expect(lms["cmi.core.score.raw"]).toBe("1");
     });
   });
 });

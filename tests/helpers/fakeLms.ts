@@ -22,7 +22,9 @@ export function fakeLms() {
 
     // answer like connection.js does: { id, message }
     const answer = type === "GET" ? (data[payload.field] ?? "") : "ok";
-    setTimeout(() =>
+    // answer asynchronously like real postMessage 
+    // microtask instead of previous setTimeout keeps tests fast
+    queueMicrotask(() =>
       window.dispatchEvent(
         new MessageEvent("message", { data: { id, message: answer } }),
       ),
