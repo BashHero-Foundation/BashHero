@@ -10,14 +10,15 @@ import type { LevelStats } from "@/app/types";
 import { makeStats } from "../helpers/makeStats";
 
 // SCORM is replaced with a mock (the connection is not tested here).
-const store = vi.hoisted(() => ({} as Record<string, LevelStats>));
+const store = vi.hoisted(() => ({}) as Record<string, LevelStats>);
 
 vi.mock("@/app/scorm/scorm_database", () => ({
-  saveScormLevelStats: vi.fn(async (stats: LevelStats) => { store[stats.levelId] = stats; }),
+  saveScormLevelStats: vi.fn(async (stats: LevelStats) => {
+    store[stats.levelId] = stats;
+  }),
   getScormLevelStats: vi.fn(async (levelId: string) => store[levelId] ?? null),
   getScormAllLevelStats: vi.fn(async () => store),
 }));
-
 
 describe("persistentStats", () => {
   beforeEach(() => {
@@ -47,7 +48,6 @@ describe("persistentStats", () => {
       await saveLevelStats(makeStats("1", { WPM: 40 }));
       expect(Object.keys(await getAllLevelStats())).toHaveLength(1);
     });
-
   });
 
   describe("global stats", () => {
@@ -62,8 +62,12 @@ describe("persistentStats", () => {
     });
 
     it("sums duration and errors, and averages WPM and accuracy", async () => {
-      await saveLevelStats(makeStats("1", { duration: 10, WPM: 20, Errors: 1, Accuracy: 90 }));
-      await saveLevelStats(makeStats("2", { duration: 25, WPM: 40, Errors: 4, Accuracy: 80 }));
+      await saveLevelStats(
+        makeStats("1", { duration: 10, WPM: 20, Errors: 1, Accuracy: 90 }),
+      );
+      await saveLevelStats(
+        makeStats("2", { duration: 25, WPM: 40, Errors: 4, Accuracy: 80 }),
+      );
 
       expect(await getGlobalStats()).toEqual({
         levelsCompleted: 2,
