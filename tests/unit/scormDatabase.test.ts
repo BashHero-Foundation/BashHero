@@ -1,0 +1,70 @@
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { setScormLevelWpm } from "@/app/scorm/scorm_database";
+import { fakeLms } from "../helpers/fakeLms";
+
+describe("scorm_database", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe("setScormLevelWpm", () => {
+    it("creates an objective with the WPM score and passed status for a first completed level", async () => {
+      const lms = fakeLms();
+
+      await setScormLevelWpm("1", 40);
+
+      expect(lms["cmi.objectives._count"]).toBe("1");
+      expect(lms["cmi.objectives.0.id"]).toBe("1");
+      expect(lms["cmi.objectives.0.score.raw"]).toBe("40");
+      expect(lms["cmi.objectives.0.status"]).toBe("passed");
+    });
+
+    it("overwrites the score when the same level is completed with a higher WPM", async () => {
+      const lms = fakeLms();
+
+      await setScormLevelWpm("1", 40);
+      await setScormLevelWpm("1", 55);
+
+      expect(lms["cmi.objectives._count"]).toBe("1"); // still one objective
+      expect(lms["cmi.objectives.0.score.raw"]).toBe("55");
+    });
+
+    it("keeps the best score when the same level is completed with a lower WPM", async () => {
+      const lms = fakeLms();
+
+      await setScormLevelWpm("1", 40);
+      await setScormLevelWpm("1", 30);
+
+      expect(lms["cmi.objectives._count"]).toBe("1");
+      expect(lms["cmi.objectives.0.score.raw"]).toBe("40");
+    });
+
+    it("creates a separate objective with its own id and score for each level", async () => {
+      const lms = fakeLms();
+
+      await setScormLevelWpm("ls-basics", 40);
+      await setScormLevelWpm("cd-intro", 55);
+      await setScormLevelWpm("grep", 30);
+
+      expect(lms["cmi.objectives._count"]).toBe("3");
+      expect(lms["cmi.objectives.0.id"]).toBe("ls-basics");
+      expect(lms["cmi.objectives.1.id"]).toBe("cd-intro");
+      expect(lms["cmi.objectives.2.id"]).toBe("grep");
+
+      expect(lms["cmi.objectives.0.score.raw"]).toBe("40");
+      expect(lms["cmi.objectives.1.score.raw"]).toBe("55");
+      expect(lms["cmi.objectives.2.score.raw"]).toBe("30");
+    });
+
+    it("marks a shortcut level (WPM -1) as passed, overwriting any previous score", async () => {
+      const lms = fakeLms();
+
+      await setScormLevelWpm("ls-basics", 40);
+      await setScormLevelWpm("ls-basics", -1);
+
+      expect(lms["cmi.objectives._count"]).toBe("1");
+      expect(lms["cmi.objectives.0.status"]).toBe("passed");
+      expect(lms["cmi.objectives.0.score.raw"]).toBe("-1");
+    });
+  });
+});
