@@ -7,6 +7,7 @@ import {
 } from "@/components/persistentStats";
 import { saveScormLevelStats } from "@/app/scorm/scorm_database";
 import type { LevelStats } from "@/app/types";
+import { makeStats } from "../helpers/makeStats";
 
 // SCORM is replaced with a mock (the connection is not tested here).
 const store = vi.hoisted(() => ({} as Record<string, LevelStats>));
@@ -17,18 +18,6 @@ vi.mock("@/app/scorm/scorm_database", () => ({
   getScormAllLevelStats: vi.fn(async () => store),
 }));
 
-function stats(levelId: string, overrides: Partial<LevelStats> = {}): LevelStats {
-  return {
-    levelId,
-    duration: 10,
-    WPM: 30,
-    Errors: 0,
-    Accuracy: 100,
-    earnedPoints: 1,
-    timestamp: "2026-11-11T12:00:00.000Z",
-    ...overrides,
-  };
-}
 
 describe("persistentStats", () => {
   beforeEach(() => {
@@ -42,20 +31,20 @@ describe("persistentStats", () => {
     });
 
     it("returns the same stats that were saved", async () => {
-      const saved = stats("1", { WPM: 12, Errors: 7, Accuracy: 34 });
+      const saved = makeStats("1", { WPM: 12, Errors: 7, Accuracy: 34 });
       await saveLevelStats(saved);
       expect(await getLevelStats("1")).toEqual(saved);
     });
 
     it("passes the saved stats to SCORM when saving", async () => {
-      const saved = stats("7", { WPM: 55 });
+      const saved = makeStats("7", { WPM: 55 });
       await saveLevelStats(saved);
       expect(saveScormLevelStats).toHaveBeenCalledWith(saved);
     });
 
     it("keeps only one entry per level when it is completed again", async () => {
-      await saveLevelStats(stats("1", { WPM: 20 }));
-      await saveLevelStats(stats("1", { WPM: 40 }));
+      await saveLevelStats(makeStats("1", { WPM: 20 }));
+      await saveLevelStats(makeStats("1", { WPM: 40 }));
       expect(Object.keys(await getAllLevelStats())).toHaveLength(1);
     });
 
@@ -73,8 +62,8 @@ describe("persistentStats", () => {
     });
 
     it("sums duration and errors, and averages WPM and accuracy", async () => {
-      await saveLevelStats(stats("1", { duration: 10, WPM: 20, Errors: 1, Accuracy: 90 }));
-      await saveLevelStats(stats("2", { duration: 25, WPM: 40, Errors: 4, Accuracy: 80 }));
+      await saveLevelStats(makeStats("1", { duration: 10, WPM: 20, Errors: 1, Accuracy: 90 }));
+      await saveLevelStats(makeStats("2", { duration: 25, WPM: 40, Errors: 4, Accuracy: 80 }));
 
       expect(await getGlobalStats()).toEqual({
         levelsCompleted: 2,
@@ -86,9 +75,9 @@ describe("persistentStats", () => {
     });
 
     it("rounds averages to whole numbers", async () => {
-      await saveLevelStats(stats("1", { WPM: 20, Accuracy: 90 }));
-      await saveLevelStats(stats("2", { WPM: 21, Accuracy: 91 }));
-      await saveLevelStats(stats("3", { WPM: 21, Accuracy: 91 }));
+      await saveLevelStats(makeStats("1", { WPM: 20, Accuracy: 90 }));
+      await saveLevelStats(makeStats("2", { WPM: 21, Accuracy: 91 }));
+      await saveLevelStats(makeStats("3", { WPM: 21, Accuracy: 91 }));
 
       const global = await getGlobalStats();
       expect(global.averageWPM).toBe(21); // 20.67 -> 21
