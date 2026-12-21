@@ -17,6 +17,7 @@ import { getLevelStatus } from "./persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import ScreenPopup from "@/components/ScreenPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
+import ProgressPanel from "@/components/ProgressPanel";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
 
@@ -163,7 +164,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     }, [level.id, level.initial_cursor, typing.currentIndex]);
 
     return (
-        <div className="flex">
+        <div className="relative flex">
+            <ProgressPanel />
                 <button
                 onClick={() => setShowInfoPopup(true)}
                 className="fixed bottom-8 right-42 z-50
