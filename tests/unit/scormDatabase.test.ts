@@ -153,5 +153,41 @@ describe("scorm_database", () => {
       const retrieved2 = await getScormLevelStats("2");
       expect(retrieved2).toBeNull();
     });
+
+    it("fits within the SCORM suspend data limit of 4096 characters", async () => {
+      const lms = fakeLms();
+
+      // different values for every level to check compression
+      for (const [i, level] of allLevels.entries()) {
+        const stats = makeStats(level.id, {
+          duration: Number((95.5 + i * 41.137).toFixed(3)),
+          WPM: 25 + ((i * 7) % 90),
+          Errors: (i * 13) % 150,
+          Accuracy: Number((60 + ((i * 3.71) % 40)).toFixed(2)),
+          earnedPoints: 1 + (i % 10),
+          timestamp: new Date(
+            Date.UTC(2026, 10, 1) + i * 86_399_123,
+          ).toISOString(),
+        });
+        await saveScormLevelStats(stats);
+      }
+
+      expect(lms["cmi.suspend_data"].length).toBeLessThanOrEqual(4096);
+    });
+
+    it.fails(
+      "updates the objective and course score before resolving (known bug: setScormLevelWpm is not awaited)",
+      async () => {
+        const lms = fakeLms();
+
+        await saveScormLevelStats(makeStats("1", { WPM: 40 }));
+
+        // without await the objective isn't created yet at this point: _count is still "0"
+        expect(lms["cmi.objectives._count"]).toBe("1");
+        expect(lms["cmi.objectives.0.id"]).toBe("1");
+        expect(lms["cmi.objectives.0.status"]).toBe("passed");
+        expect(lms["cmi.core.lesson_status"]).toBe("incomplete");
+      },
+    );
   });
 });
