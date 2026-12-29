@@ -22,6 +22,7 @@ vi.mock("@/app/scorm/scorm_database", () => ({
 
 describe("persistentStats", () => {
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SCORM", "true");
     for (const key of Object.keys(store)) delete store[key];
     vi.clearAllMocks();
   });

@@ -1,9 +1,35 @@
 import {
     getScormAllLevelStats,
     getScormLevelStats,
+    getScormTotalTime,
     saveScormLevelStats,
+    setScormSessionTime,
 } from "@/app/scorm/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
+import { allLevels } from "@/app/levelsUtils";
+
+
+// HERE YOU CAN SET MOCKED STATS FOR LOCAL TESTS
+const MOCK_LEVEL_COUNT = 22;
+
+const MOCK_LEVEL_STATS: Record<string, LevelStats> = Object.fromEntries(
+    allLevels.slice(0, MOCK_LEVEL_COUNT).map((level, index) => [
+        level.id,
+        {
+            levelId: level.id,
+            duration: 12 + index,
+            WPM: 20 + index * 4,
+            Errors: 20 + index,
+            Accuracy: 90 - index * 2,
+            earnedPoints: Math.round(level.points),
+            timestamp: "2026-01-01T00:00:00.000Z",
+        },
+    ]),
+);
+
+function isLocalMode(): boolean {
+    return process.env.NEXT_PUBLIC_SCORM !== "true";
+}
 
 export async function getGlobalStats(): Promise<GlobalStats> {
     const allStats: Record<string, LevelStats> = await getAllLevelStats();
@@ -51,6 +77,10 @@ export async function getGlobalStats(): Promise<GlobalStats> {
 export async function getLevelStats(
     levelId: string,
 ): Promise<LevelStats | null> {
+    if (isLocalMode()) {
+        return MOCK_LEVEL_STATS[levelId] ?? null;
+    }
+
     const savedStats = await getScormLevelStats(levelId);
     if (savedStats) {
         return savedStats;
@@ -85,6 +115,26 @@ export function getLevelStatus(
 }
 
 export async function getAllLevelStats(): Promise<Record<string, LevelStats>> {
+    if (isLocalMode()) {
+        return { ...MOCK_LEVEL_STATS };
+    }
+
     const allStats = await getScormAllLevelStats();
     return allStats;
+}
+
+export async function getTotalTime(): Promise<string> {
+    return getScormTotalTime();
+}
+
+export async function getTotalTimeSeconds(): Promise<number> {
+    const totalTime = await getScormTotalTime();
+
+    const [hours, minutes, seconds] = totalTime.split(":").map(Number);
+
+    return hours * 3600 + minutes * 60 + seconds;
+}
+
+export async function setSessionTime(sessionTime: string) {
+    await setScormSessionTime(sessionTime)
 }
