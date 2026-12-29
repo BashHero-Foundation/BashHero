@@ -15,6 +15,7 @@ const pipwerks = {
 };
 
 let replyToGame: ReturnType<typeof vi.spyOn>;
+let initCallsOnScriptLoad = 0;
 
 // simulates the game (iframe) sending a message to connection.js
 function sendFromGame(type: string, field: string, value = "") {
@@ -31,7 +32,11 @@ describe("connection.js", () => {
     document.body.innerHTML = '<iframe id="app-iframe"></iframe>';
 
     // connection.js is a plain script, not a module: run its code like a <script> tag would
+    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
     new Function(readFileSync("appstarter/connection.js", "utf8"))();
+    consoleLog.mockRestore();
+    // the script connects as soon as it runs, remember it before beforeEach clears the mocks
+    initCallsOnScriptLoad = pipwerks.SCORM.init.mock.calls.length;
 
     const iframe = document.getElementById("app-iframe") as HTMLIFrameElement;
     replyToGame = vi
@@ -85,49 +90,33 @@ describe("connection.js", () => {
     consoleLog.mockRestore();
   });
 
-  describe("on page load", () => {
-    it("connects to LMS when not connected yet", () => {
-      window.dispatchEvent(new Event("load"));
-
-      expect(pipwerks.SCORM.init).toHaveBeenCalled();
-    });
-
-    it("does not connect again when already connected", () => {
-      pipwerks.SCORM.connection.isActive = true;
-
-      window.dispatchEvent(new Event("load"));
-
-      expect(pipwerks.SCORM.init).not.toHaveBeenCalled();
-    });
+  it("connects to LMS once, as soon as the script is loaded", () => {
+    expect(initCallsOnScriptLoad).toBe(1);
   });
 
-  describe("on page unload", () => {
-    // known bug: handleUnLoad uses `SCORM.connection` instead of `pipwerks.SCORM.connection`.
-    // SCORM is not defined, so it throws ReferenceError and save() / quit() never run.
-    it.fails(
-      "saves and disconnects from LMS (known bug: SCORM is not defined)",
-      () => {
-        pipwerks.SCORM.connection.isActive = true;
+  // persisted: true means the page only goes to the back/forward cache and can come back
+  describe("on page hide", () => {
+    it("disconnects from LMS when the page is closed", () => {
+      pipwerks.SCORM.connection.isActive = true;
 
-        // an exception in an event listener does not reach the test: the browser (jsdom)
-        // reports it as an "error" event. Catch it here, otherwise Vitest reports an unhandled error.
-        const errors: unknown[] = [];
-        const onError = (event: ErrorEvent) => {
-          errors.push(event.error);
-          event.preventDefault();
-        };
-        window.addEventListener("error", onError);
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
 
-        try {
-          window.dispatchEvent(new Event("unload"));
-        } finally {
-          window.removeEventListener("error", onError);
-        }
+      // in SCORM 1.2 quit() saves the data itself before LMSFinish, so no separate save() is needed
+      expect(pipwerks.SCORM.quit).toHaveBeenCalled();
+    });
 
-        expect(errors).toEqual([]);
-        expect(pipwerks.SCORM.save).toHaveBeenCalled();
-        expect(pipwerks.SCORM.quit).toHaveBeenCalled();
-      },
-    );
+    it("stays connected when the page only goes to the back/forward cache", () => {
+      pipwerks.SCORM.connection.isActive = true;
+
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+
+      expect(pipwerks.SCORM.quit).not.toHaveBeenCalled();
+    });
+
+    it("does nothing when not connected to LMS", () => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+
+      expect(pipwerks.SCORM.quit).not.toHaveBeenCalled();
+    });
   });
 });
