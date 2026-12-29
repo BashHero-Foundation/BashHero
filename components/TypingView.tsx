@@ -17,6 +17,7 @@ import { getLevelStatus } from "./persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import ScreenPopup from "@/components/ScreenPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
+import { celebrateCompletion } from "@/app/confettiCelebration";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
 
@@ -161,6 +162,16 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     const position = level.initial_cursor === "start" ? 0 : textarea.value.length;
     textarea.setSelectionRange(position, position);
     }, [level.id, level.initial_cursor, typing.currentIndex]);
+
+    // celebrate level completion with confetti 
+    const hasCelebrated = useRef(false);
+    
+    useEffect(() => {
+        if (typing.isFinished && !hasCelebrated.current) {
+            hasCelebrated.current = true;
+            celebrateCompletion(earnedPoints, level.points);
+        }
+    }, [typing.isFinished, earnedPoints, level.points]);
 
     return (
         <div className="flex">
