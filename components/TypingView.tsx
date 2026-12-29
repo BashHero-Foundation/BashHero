@@ -24,6 +24,12 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     // main typing (level) logic hook
     const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false, addSessionTime);
 
+    // reset level function
+    const resetLevel = () => {
+        hasCelebrated.current = false;
+        typing.reset();
+    };
+
     // realtime timer hook
     const liveTime = useLiveTimer(typing.startTime, typing.isFinished);
 
@@ -44,7 +50,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
 
 
                 setTimeout(() => {
-                    typing.reset();
+                    resetLevel();
                     setIsShutdown(false);
                 }, 10000);
 
@@ -222,7 +228,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                     Oceń aplikację
                 </span>
             </a>
-            <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={typing.reset} currentLevelId={level.id} />
+            <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={resetLevel} currentLevelId={level.id} />
 
              <SettingsSidebar
             open={settingsOpen}
@@ -468,7 +474,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                 </div>
             </div>
 
-            <FinishedLevelButtons levelId={level.id} nextLevelId={nextLevelId} navigateFn={navigateFn} resetLevelFn={typing.reset}/>
+            <FinishedLevelButtons levelId={level.id} nextLevelId={nextLevelId} navigateFn={navigateFn} resetLevelFn={resetLevel}/>
             </div>
 
             {typing.isFinished &&
