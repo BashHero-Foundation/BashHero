@@ -1,9 +1,16 @@
 import confetti from "canvas-confetti";
 
+function areParticlesEnabled() {
+    if (typeof window === "undefined") return true;
+    return window.localStorage.getItem("particles") !== "false";
+}
+
 export function celebrateCompletion(
     points: number,
     maxPoints: number
 ) {
+    if (!areParticlesEnabled()) return;
+
     const ratio = maxPoints > 0
         ? Math.min(1, Math.max(0, points / maxPoints))
         : 0;
@@ -26,6 +33,8 @@ export function celebrateCompletion(
 
     if (ratio >= 1) {
         setTimeout(() => {
+            if (!areParticlesEnabled()) return;
+
             confetti({
                 particleCount: 100,
                 spread: 110,
