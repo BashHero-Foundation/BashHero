@@ -4,6 +4,8 @@ import {
   saveScormLevelStats,
   getScormLevelStats,
   getScormAllLevelStats,
+  getScormTotalTime,
+  setScormSessionTime,
 } from "@/app/scorm/scorm_database";
 import { fakeLms } from "../helpers/fakeLms";
 import { allLevels } from "@/app/levelsUtils";
@@ -189,5 +191,25 @@ describe("scorm_database", () => {
         expect(lms["cmi.core.lesson_status"]).toBe("incomplete");
       },
     );
+  });
+
+  describe("total and session time", () => {
+    it("reads total course time from cmi.core.total_time", async () => {
+      const lms = fakeLms();
+      const totalTime = "0001:23:45.67";
+      lms["cmi.core.total_time"] = totalTime;
+
+      expect(await getScormTotalTime()).toBe(totalTime);
+    });
+
+    it("saves session time to cmi.core.session_time", async () => {
+      const lms = fakeLms();
+      const sessionTime = "0000:12:34.56";
+
+      await setScormSessionTime(sessionTime);
+
+      expect(lms["cmi.core.session_time"]).toBe(sessionTime);
+      expect(lms["cmi.core.total_time"]).toBeUndefined();
+    });
   });
 });
