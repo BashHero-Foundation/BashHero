@@ -4,8 +4,12 @@ import {
   getGlobalStats,
   getLevelStats,
   saveLevelStats,
+  getTotalTimeSeconds,
 } from "@/components/persistentStats";
-import { saveScormLevelStats } from "@/app/scorm/scorm_database";
+import {
+  saveScormLevelStats,
+  getScormTotalTime,
+} from "@/app/scorm/scorm_database";
 import type { LevelStats } from "@/app/types";
 import { makeStats } from "../helpers/makeStats";
 
@@ -18,6 +22,7 @@ vi.mock("@/app/scorm/scorm_database", () => ({
   }),
   getScormLevelStats: vi.fn(async (levelId: string) => store[levelId] ?? null),
   getScormAllLevelStats: vi.fn(async () => store),
+  getScormTotalTime: vi.fn(),
 }));
 
 describe("persistentStats", () => {
@@ -88,5 +93,22 @@ describe("persistentStats", () => {
       expect(global.averageWPM).toBe(21); // 20.67 -> 21
       expect(global.averageAccuracy).toBe(91); // 90.67 -> 91
     });
+  });
+
+  describe("total time", () => {
+    it("converts SCORM total time to seconds", async () => {
+      vi.mocked(getScormTotalTime).mockResolvedValueOnce("0001:23:45.67");
+      const totalTime = await getTotalTimeSeconds();
+      expect(totalTime).toBeCloseTo(5025.67);
+    });
+
+    it.fails(
+      "returns 0 when SCORM total time is empty (known bug: returns NaN)",
+      async () => {
+        vi.mocked(getScormTotalTime).mockResolvedValueOnce("");
+        const totalTime = await getTotalTimeSeconds();
+        expect(totalTime).toBe(0);
+      },
+    );
   });
 });
