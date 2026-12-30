@@ -1,5 +1,10 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { scormGet, scormSet } from "@/app/scorm/scorm_utils";
+import {
+  scormGet,
+  scormSet,
+  navigateToUrl,
+  navigateToFn,
+} from "@/app/scorm/scorm_utils";
 
 // sends an answer to the app, like connection.js does
 function answer(id: string, message: string) {
@@ -37,6 +42,28 @@ describe("scorm_utils", () => {
       answer(id, "correct");
       expect(remove).toHaveBeenCalledWith("message", listener);
       expect(await promise).toBe("correct");
+    });
+  });
+
+  describe("navigateToUrl", () => {
+    it("builds a hash with the level id", () => {
+      expect(navigateToUrl("1", false)).toBe("#levelId=1&statsPage=false");
+    });
+
+    it("omits levelId when no level is given", () => {
+      expect(navigateToUrl(null, true)).toBe("#statsPage=true");
+    });
+  });
+
+  describe("navigateToFn", () => {
+    it("updates the address and switches the view", () => {
+      const navigateFn = { setLevelIdFn: vi.fn(), setStatsPageFn: vi.fn() };
+
+      navigateToFn("1", true, navigateFn);
+
+      expect(window.location.hash).toBe("#levelId=1&statsPage=true");
+      expect(navigateFn.setLevelIdFn).toHaveBeenCalledWith("1");
+      expect(navigateFn.setStatsPageFn).toHaveBeenCalledWith(true);
     });
   });
 });
