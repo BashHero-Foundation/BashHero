@@ -1,0 +1,45 @@
+name: Build and attach SCORM package on release
+
+on:
+    release:
+        types: [published]
+permissions:
+    contents: write
+
+jobs:
+  build-scorm:
+      runs-on: ubuntu-latest
+      env:
+          NEXT_PUBLIC_SCORM: "true"
+
+      steps:
+        - name: checkout repository
+          uses: actions/checkout@v4
+
+        - name: set up node
+          uses: actions/setup-node@v4
+          with:
+              node-version: "24"
+              cache: "npm"
+
+        - name: set up python
+          uses: actions/setup-python@v5
+          with:
+              python-version: "3.14"
+
+        - name: install dependencies
+          run: npm install
+
+        - name: build nextjs app
+          run: npm run build
+
+        - name: fix scorm paths
+          run: python3 postbuild_path_fix.py
+
+        - name: create scorm package
+          run: zip -q -r bashhero_scormpackage.zip imsmanifest.xml out appstarter/*
+
+        - name: upload scorm package to release
+          env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          run: gh release upload "${{ github.event.release.tag_name }}" bashhero_scormpackage.zip --clobber
