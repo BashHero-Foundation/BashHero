@@ -6,7 +6,7 @@ import StartView from "@/components/StartView";
 import { StatsPageContent } from "@/components/StatsPageContent";
 import Loading from "./loading";
 import { GlobalStatsContent } from "@/components/GlobalStatsContent";
-import { setSessionTime } from "@/components/persistentStats";
+import { setSessionTime } from "@/database/persistentStats";
 
 export default function Home() {
     const [levels, setLevels] = useState<Level[]>([]);

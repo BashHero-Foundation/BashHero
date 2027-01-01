@@ -4,7 +4,7 @@ import {
   getScormTotalTime,
   saveScormLevelStats,
   setScormSessionTime,
-} from "@/app/scorm/scorm_database";
+} from "@/database/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
 import { allLevels } from "@/app/levelsUtils";
 

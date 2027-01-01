@@ -1,6 +1,6 @@
 "use client";
 
-import { navigateToFn, navigateToUrl } from "@/app/scorm/scorm_utils";
+import { navigateToFn, navigateToUrl } from "@/database/scorm_utils";
 import { NavigateFn } from "@/app/types";
 
 export default function StartView({

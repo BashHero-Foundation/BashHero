@@ -4,8 +4,8 @@ import {
   getGlobalStats,
   getLevelStats,
   saveLevelStats,
-} from "@/components/persistentStats";
-import { saveScormLevelStats } from "@/app/scorm/scorm_database";
+} from "@/database/persistentStats";
+import { saveScormLevelStats } from "@/database/scorm_database";
 import type { LevelStats } from "@/app/types";
 
 // SCORM is replaced with a mock (the connection is not tested here).

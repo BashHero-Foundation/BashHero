@@ -13,10 +13,10 @@ import CalculatePoints from "@/components/CalculatePoints";
 import { useRef, useState, useEffect } from "react";
 import { UserStar, Bug, Info, Timer, CircleCheck, CircleDashed } from "lucide-react";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { getLevelStatus } from "./persistentStats";
+import { getLevelStatus } from "../database/persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import ScreenPopup from "@/components/ScreenPopup";
-import { navigateToFn } from "@/app/scorm/scorm_utils";
+import { navigateToFn } from "@/database/scorm_utils";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
 

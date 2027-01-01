@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { LevelStats, LevelStatsStateProps } from "../types";
-import { saveLevelStats } from "@/components/persistentStats";
-import { getScormLevelStats } from "../scorm/scorm_database";
+import { saveLevelStats } from "@/database/persistentStats";
+import { getScormLevelStats } from "../../database/scorm_database";
 
 export function useLevelStatsState({
   isFinished,

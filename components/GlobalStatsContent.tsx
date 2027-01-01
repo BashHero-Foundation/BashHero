@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { Menu } from "./menu";
 import SettingsSidebar from "./settings";
 import { Chapter, GlobalStats, NavigateFn } from "@/app/types";
-import { getGlobalStats, getTotalTimeSeconds } from "./persistentStats";
+import { getGlobalStats, getTotalTimeSeconds } from "../database/persistentStats";
 import { Clock3, Gauge, CircleAlert, Target, UserRound, ListChecks, Trophy } from "lucide-react";
 import { allLevels } from "@/app/levelsUtils";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { isLevelPassed } from "./persistentStats";
-import { SCORM_FIELDS, scormGet } from "@/app/scorm/scorm_utils";
+import { isLevelPassed } from "../database/persistentStats";
+import { SCORM_FIELDS, scormGet } from "@/database/scorm_utils";
 
 export function GlobalStatsContent({ chapters, navigateFn, sessionSeconds }: { chapters: Chapter[], navigateFn: NavigateFn, sessionSeconds: number } ) {
   const [stats, setStats] = useState<GlobalStats | null>(null);
