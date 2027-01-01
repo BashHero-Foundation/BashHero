@@ -37,7 +37,7 @@ export function GlobalStatsContent({ chapters, navigateFn, sessionSeconds }: { c
   }, []);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_SCORM !== "true") return;
+    if (process.env.NEXT_PUBLIC_BACKEND_TYPE !== "SCORM") return;
 
     let active = true;
     scormGet(SCORM_FIELDS.STUDENT_NAME).then((studentName) => {

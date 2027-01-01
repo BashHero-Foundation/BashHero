@@ -1,140 +1,147 @@
 import {
-    getScormAllLevelStats,
-    getScormLevelStats,
-    getScormTotalTime,
-    saveScormLevelStats,
-    setScormSessionTime,
+  getScormAllLevelStats,
+  getScormLevelStats,
+  getScormTotalTime,
+  saveScormLevelStats,
+  setScormSessionTime,
 } from "@/app/scorm/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
 import { allLevels } from "@/app/levelsUtils";
-
 
 // HERE YOU CAN SET MOCKED STATS FOR LOCAL TESTS
 const MOCK_LEVEL_COUNT = 22;
 
 const MOCK_LEVEL_STATS: Record<string, LevelStats> = Object.fromEntries(
-    allLevels.slice(0, MOCK_LEVEL_COUNT).map((level, index) => [
-        level.id,
-        {
-            levelId: level.id,
-            duration: 12 + index,
-            WPM: 20 + index * 4,
-            Errors: 20 + index,
-            Accuracy: 90 - index * 2,
-            earnedPoints: Math.round(level.points),
-            timestamp: "2026-01-01T00:00:00.000Z",
-        },
-    ]),
+  allLevels.slice(0, MOCK_LEVEL_COUNT).map((level, index) => [
+    level.id,
+    {
+      levelId: level.id,
+      duration: 12 + index,
+      WPM: 20 + index * 4,
+      Errors: 20 + index,
+      Accuracy: 90 - index * 2,
+      earnedPoints: Math.round(level.points),
+      timestamp: "2026-01-01T00:00:00.000Z",
+    },
+  ]),
 );
 
 function isLocalMode(): boolean {
-    return process.env.NEXT_PUBLIC_SCORM !== "true";
+  return process.env.NEXT_PUBLIC_BACKEND_TYPE !== "SCORM";
 }
 
 export async function getGlobalStats(): Promise<GlobalStats> {
-    const allStats: Record<string, LevelStats> = await getAllLevelStats();
-    const allStatsList: LevelStats[] = Object.values(allStats);
+  const allStats: Record<string, LevelStats> = await getAllLevelStats();
+  const allStatsList: LevelStats[] = Object.values(allStats);
 
-    const statsWithWpm = allStatsList.filter((stat) => stat.WPM !== -1);
-    const statsWithErrors = allStatsList.filter((stat) => stat.Errors !== -1);
-    const statsWithAccuracy = allStatsList.filter((stat) => stat.Accuracy !== -1);
+  const statsWithWpm = allStatsList.filter((stat) => stat.WPM !== -1);
+  const statsWithErrors = allStatsList.filter((stat) => stat.Errors !== -1);
+  const statsWithAccuracy = allStatsList.filter((stat) => stat.Accuracy !== -1);
 
-    if (allStatsList.length === 0) {
-        return {
-            levelsCompleted: 0,
-            totalDuration: 0,
-            averageWPM: 0,
-            totalErrors: 0,
-            averageAccuracy: 0,
-        };
-    }
-
+  if (allStatsList.length === 0) {
     return {
-        levelsCompleted: allStatsList.length,
-
-        totalDuration: allStatsList.reduce(
-            (sum, stat) => sum + stat.duration,
-            0,
-        ),
-
-        averageWPM: Math.round(
-        statsWithWpm.reduce((sum, stat) => sum + stat.WPM, 0) /
-        (statsWithWpm.length || 1)
-        ),
-
-        totalErrors: statsWithErrors.reduce(
-        (sum, stat) => sum + stat.Errors,
-        0
-        ),
-
-        averageAccuracy: Math.round(
-        statsWithAccuracy.reduce((sum, stat) => sum + stat.Accuracy, 0) /
-        (statsWithAccuracy.length || 1)
-        ),
+      levelsCompleted: 0,
+      totalDuration: 0,
+      averageWPM: 0,
+      totalErrors: 0,
+      averageAccuracy: 0,
     };
+  }
+
+  return {
+    levelsCompleted: allStatsList.length,
+
+    totalDuration: allStatsList.reduce((sum, stat) => sum + stat.duration, 0),
+
+    averageWPM: Math.round(
+      statsWithWpm.reduce((sum, stat) => sum + stat.WPM, 0) /
+        (statsWithWpm.length || 1),
+    ),
+
+    totalErrors: statsWithErrors.reduce((sum, stat) => sum + stat.Errors, 0),
+
+    averageAccuracy: Math.round(
+      statsWithAccuracy.reduce((sum, stat) => sum + stat.Accuracy, 0) /
+        (statsWithAccuracy.length || 1),
+    ),
+  };
 }
 
 export async function getLevelStats(
-    levelId: string,
+  levelId: string,
 ): Promise<LevelStats | null> {
-    if (isLocalMode()) {
-        return MOCK_LEVEL_STATS[levelId] ?? null;
-    }
+  if (isLocalMode()) {
+    return MOCK_LEVEL_STATS[levelId] ?? null;
+  }
 
-    const savedStats = await getScormLevelStats(levelId);
-    if (savedStats) {
-        return savedStats;
-    }
-    return null;
+  const savedStats = await getScormLevelStats(levelId);
+  if (savedStats) {
+    return savedStats;
+  }
+  return null;
 }
 
 export const LEVEL_PROGRESS_EVENT = "level-progress-changed";
 
 export async function saveLevelStats(stats: LevelStats) {
+  if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "SCORM") {
     await saveScormLevelStats(stats);
-    window.dispatchEvent(new Event(LEVEL_PROGRESS_EVENT));
+  } else if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "LTI") {
+    await fetch(`${process.env.NEXT_PUBLIC_LTI_API_URL ?? ""}/api/results`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(stats),
+    });
+  }
+
+  window.dispatchEvent(new Event(LEVEL_PROGRESS_EVENT));
 }
 // saved stats keep the best attempt, so a worse retry doesn't remove it
 export function isLevelPassed(
-    level: { id: string; points: number },
-    allStats: Record<string, LevelStats>,
+  level: { id: string; points: number },
+  allStats: Record<string, LevelStats>,
 ): boolean {
-    return getLevelStatus(level, allStats) === "passed";
+  return getLevelStatus(level, allStats) === "passed";
 }
 
 export type LevelStatus = "passed" | "partial" | "none";
 
 export function getLevelStatus(
-    level: { id: string; points: number },
-    allStats: Record<string, LevelStats>,
+  level: { id: string; points: number },
+  allStats: Record<string, LevelStats>,
 ): LevelStatus {
-    const stats = allStats[level.id];
-    if (stats === undefined) return "none";
-    if (typeof stats.earnedPoints === "number" && stats.earnedPoints >= level.points) return "passed";
-    return "partial";
+  const stats = allStats[level.id];
+  if (stats === undefined) return "none";
+  if (
+    typeof stats.earnedPoints === "number" &&
+    stats.earnedPoints >= level.points
+  )
+    return "passed";
+  return "partial";
 }
 
 export async function getAllLevelStats(): Promise<Record<string, LevelStats>> {
-    if (isLocalMode()) {
-        return { ...MOCK_LEVEL_STATS };
-    }
+  if (isLocalMode()) {
+    return { ...MOCK_LEVEL_STATS };
+  }
 
-    const allStats = await getScormAllLevelStats();
-    return allStats;
+  const allStats = await getScormAllLevelStats();
+  return allStats;
 }
 
 export async function getTotalTime(): Promise<string> {
-    return getScormTotalTime();
+  return getScormTotalTime();
 }
 
 export async function getTotalTimeSeconds(): Promise<number> {
-    const totalTime = await getScormTotalTime();
+  const totalTime = await getScormTotalTime();
 
-    const [hours, minutes, seconds] = totalTime.split(":").map(Number);
+  const [hours, minutes, seconds] = totalTime.split(":").map(Number);
 
-    return hours * 3600 + minutes * 60 + seconds;
+  return hours * 3600 + minutes * 60 + seconds;
 }
 
 export async function setSessionTime(sessionTime: string) {
-    await setScormSessionTime(sessionTime)
+  await setScormSessionTime(sessionTime);
 }

@@ -164,7 +164,7 @@ export default function ScormSandbox() {
 }
 
 export function scormifyPath(path: string): string {
-    if (process.env.NEXT_PUBLIC_SCORM === "true") {
+    if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "SCORM") {
         // for main pages
         if (path === "/") return "./index.html";
         if (path === "/game") return "./game.html";
