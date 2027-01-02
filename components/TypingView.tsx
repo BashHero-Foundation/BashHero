@@ -20,11 +20,18 @@ import { navigateToFn } from "@/database/scorm_utils";
 import ScreenPopup from "@/components/ScreenPopup";
 import { moveToStart, moveToEnd, moveToNextWord, moveToPreviousWord } from "@/app/terminalShortcuts";
 import ProgressPanel from "@/components/ProgressPanel";
+import { celebrateCompletion } from "@/app/confettiCelebration";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
 
     // main typing (level) logic hook
     const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false, addSessionTime);
+
+    // reset level function
+    const resetLevel = () => {
+        hasCelebrated.current = false;
+        typing.reset();
+    };
 
     // realtime timer hook
     const liveTime = useLiveTimer(typing.startTime, typing.isFinished, typing.penaltyTime);
@@ -46,7 +53,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
 
 
                 setTimeout(() => {
-                    typing.reset();
+                    resetLevel();
                     setIsShutdown(false);
                 }, 10000);
 
@@ -177,6 +184,16 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     textarea.setSelectionRange(position, position);
     }, [level.id, level.initial_cursor, typing.currentIndex, typing.resetCount]);
 
+    // celebrate level completion with confetti 
+    const hasCelebrated = useRef(false);
+    
+    useEffect(() => {
+        if (typing.isFinished && !hasCelebrated.current) {
+            hasCelebrated.current = true;
+            celebrateCompletion(earnedPoints, level.points);
+        }
+    }, [typing.isFinished, earnedPoints, level.points]);
+
     return (
         <div className="relative flex">
             <ProgressPanel />
@@ -227,7 +244,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                     Oceń aplikację
                 </span>
             </a>
-            <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={typing.reset} currentLevelId={level.id} />
+            <Menu chapters={chapters} navigateFn={navigateFn} resetLevelFn={resetLevel} currentLevelId={level.id} />
 
              <SettingsSidebar
             open={settingsOpen}
@@ -484,7 +501,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                 </div>
             </div>
 
-            <FinishedLevelButtons levelId={level.id} nextLevelId={nextLevelId} navigateFn={navigateFn} resetLevelFn={typing.reset}/>
+            <FinishedLevelButtons levelId={level.id} nextLevelId={nextLevelId} navigateFn={navigateFn} resetLevelFn={resetLevel}/>
             </div>
 
             {typing.isFinished &&
