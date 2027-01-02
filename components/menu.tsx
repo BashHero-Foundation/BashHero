@@ -1,15 +1,18 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { navigateToFn, navigateToUrl } from "@/database/scorm_utils";
-import { ChevronRight, Circle, CircleCheck, CircleDashed } from "lucide-react";
+import { ChevronRight, Circle, CircleCheck, CircleDashed, Trophy } from "lucide-react";
 import { Chapter, NavigateFn } from "@/app/types";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
+import { allLevels } from "@/app/levelsUtils";
 import { isLevelPassed, getLevelStatus } from "../database/persistentStats";
 
 export function Menu ({ chapters, navigateFn, resetLevelFn, currentLevelId }: { chapters: Chapter[], navigateFn: NavigateFn, resetLevelFn: () => void, currentLevelId?: string }) {
 
   const [open,setOpen] = useState(false);
   const allStats = useLevelProgress();
+  const completedTasks = allLevels.filter(level => isLevelPassed(level, allStats)).length;
+  const totalTasks = allLevels.length;
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,6 +51,13 @@ export function Menu ({ chapters, navigateFn, resetLevelFn, currentLevelId }: { 
     </div>
     <div className="px-4 py-3 border-b border-border-separator flex items-center justify-between">
       <h3 className="text-2xl font-bold text-text-secondary">Poziomy</h3>
+
+      <div title="Poziomy ukończone z maksymalną ilością punktów" 
+      className="flex flex-row items-center gap-2 bg-bg-tertiary rounded-2xl px-3 py-1 text-text-primary">
+        <Trophy size={16} strokeWidth={2.5} />
+        <span className="text-sm font-extrabold tracking-wider"> {completedTasks}/{totalTasks}</span>
+      </div>
+
     </div>
       <div className="mt-3 flex flex-col gap-6 rounded-xl px-3">
 

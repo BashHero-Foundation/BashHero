@@ -19,6 +19,7 @@ import TutorialPopup from "@/components/TutorialPopup";
 import { navigateToFn } from "@/database/scorm_utils";
 import ScreenPopup from "@/components/ScreenPopup";
 import { moveToStart, moveToEnd, moveToNextWord, moveToPreviousWord } from "@/app/terminalShortcuts";
+import ProgressPanel from "@/components/ProgressPanel";
 import { celebrateCompletion } from "@/app/confettiCelebration";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
@@ -194,7 +195,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     }, [typing.isFinished, earnedPoints, level.points]);
 
     return (
-        <div className="flex">
+        <div className="relative flex">
+            <ProgressPanel />
                 <button
                 onClick={() => setShowInfoPopup(true)}
                 className="fixed bottom-8 right-42 z-50
