@@ -6,7 +6,7 @@ import {
   getScormAllLevelStats,
   getScormTotalTime,
   setScormSessionTime,
-} from "@/app/scorm/scorm_database";
+} from "@/database/scorm_database";
 import { fakeLms } from "../helpers/fakeLms";
 import { allLevels } from "@/app/levelsUtils";
 import { makeStats } from "../helpers/makeStats";

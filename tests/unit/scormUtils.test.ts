@@ -4,7 +4,7 @@ import {
   scormSet,
   navigateToUrl,
   navigateToFn,
-} from "@/app/scorm/scorm_utils";
+} from "@/database/scorm_utils";
 
 // sends an answer to the app, like connection.js does
 function answer(id: string, message: string) {

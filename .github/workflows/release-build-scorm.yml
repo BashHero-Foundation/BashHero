@@ -10,7 +10,7 @@ jobs:
   build-scorm:
       runs-on: ubuntu-latest
       env:
-          NEXT_PUBLIC_SCORM: "true"
+          NEXT_PUBLIC_BACKEND_TYPE: "SCORM"
 
       steps:
         - name: checkout repository
