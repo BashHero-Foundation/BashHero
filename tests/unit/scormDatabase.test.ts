@@ -177,14 +177,13 @@ describe("scorm_database", () => {
       expect(lms["cmi.suspend_data"].length).toBeLessThanOrEqual(4096);
     });
 
-    it.fails(
-      "updates the objective and course score before resolving (known bug: setScormLevelWpm is not awaited)",
+    it(
+      "updates the objective and course score before resolving",
       async () => {
         const lms = fakeLms();
 
         await saveScormLevelStats(makeStats("1", { WPM: 40 }));
 
-        // without await the objective isn't created yet at this point: _count is still "0"
         expect(lms["cmi.objectives._count"]).toBe("1");
         expect(lms["cmi.objectives.0.id"]).toBe("1");
         expect(lms["cmi.objectives.0.status"]).toBe("passed");
