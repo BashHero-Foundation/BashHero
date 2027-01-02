@@ -1,14 +1,13 @@
 import logging
 from contextlib import asynccontextmanager
 
-import httpx
-from fastapi import Depends, FastAPI, Response, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-
 import db
+import httpx
 import lti
 from config import FRONTEND_URL, LEVEL_IDS
+from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -38,6 +37,8 @@ class ResultPayload(BaseModel):
     WPM: int
     Errors: int
     Accuracy: float
+    earnedPoints: int
+    Tabs: int | None = None
     timestamp: str
 
 def to_result_payload(result: db.Result) -> ResultPayload:
@@ -47,6 +48,8 @@ def to_result_payload(result: db.Result) -> ResultPayload:
         WPM=result.wpm,
         Errors=result.errors,
         Accuracy=result.accuracy,
+        earnedPoints=result.earned_points,
+        Tabs=result.tabs,
         timestamp=result.timestamp,
     )
 
@@ -67,9 +70,9 @@ def save_result(
 ):
     if (
         payload.levelId not in LEVEL_IDS
-        or not (0 <= payload.WPM < 500)
+        or not (-1 <= payload.WPM < 500)
         or payload.duration <= 0
-        or payload.Errors < 0
+        or payload.Errors < -1
     ):
         raise HTTPException(status_code=422, detail="Invalid result data")
 
@@ -81,6 +84,8 @@ def save_result(
             wpm=payload.WPM,
             errors=payload.Errors,
             accuracy=payload.Accuracy,
+            earned_points=payload.earnedPoints,
+            tabs=payload.Tabs,
             timestamp=payload.timestamp
         )
     )

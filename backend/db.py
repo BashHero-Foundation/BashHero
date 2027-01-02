@@ -12,6 +12,8 @@ class Result(BaseModel):
     wpm: int
     errors: int
     accuracy: float
+    earned_points: int
+    tabs: int | None = None
     timestamp: str
 
 # function for opening a connection to the database
@@ -32,6 +34,8 @@ def init_db() -> None:
                 wpm INTEGER NOT NULL,
                 errors INTEGER NOT NULL,
                 accuracy REAL NOT NULL,
+                earned_points INTEGER NOT NULL,
+                tabs INTEGER,
                 created_at TEXT NOT NULL
             )
             """
@@ -57,10 +61,10 @@ def insert_result(
     with connect() as conn:
         conn.execute(
             """
-            INSERT INTO level_results (user_id, level_id, duration, wpm, errors, accuracy, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO level_results (user_id, level_id, duration, wpm, errors, accuracy, earned_points, tabs, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (result.user_id, result.level_id, result.duration, result.wpm, result.errors, result.accuracy, datetime.now(timezone.utc).isoformat()),
+            (result.user_id, result.level_id, result.duration, result.wpm, result.errors, result.accuracy, result.earned_points, result.tabs, datetime.now(timezone.utc).isoformat()),
         )
 
 
@@ -76,7 +80,7 @@ def get_one_result(user_id: str, level_id: str) -> Result | None:
     with connect() as conn:
         result = conn.execute(
             """
-            SELECT user_id, level_id, duration, wpm, errors, accuracy, created_at
+            SELECT user_id, level_id, duration, wpm, errors, accuracy, earned_points, tabs, created_at
             FROM level_results
             WHERE user_id = ? AND level_id = ?
             ORDER BY id DESC
@@ -95,14 +99,16 @@ def get_one_result(user_id: str, level_id: str) -> Result | None:
         wpm=result[3],
         errors=result[4],
         accuracy=result[5],
-        timestamp=result[6],
+        earned_points=result[6],
+        tabs=result[7],
+        timestamp=result[8],
     )
 
 def get_user_results(user_id: str) -> list[Result]:
     with connect() as conn:
         result = conn.execute(
             """
-            SELECT user_id, level_id, duration, wpm, errors, accuracy, created_at
+            SELECT user_id, level_id, duration, wpm, errors, accuracy, earned_points, tabs, created_at
             FROM level_results
             WHERE user_id = ?
             ORDER BY id DESC
@@ -117,6 +123,8 @@ def get_user_results(user_id: str) -> list[Result]:
         wpm=row[3],
         errors=row[4],
         accuracy=row[5],
-        timestamp=row[6],
+        earned_points=row[6],
+        tabs=row[7],
+        timestamp=row[8],
         ) for row in result
     ]
