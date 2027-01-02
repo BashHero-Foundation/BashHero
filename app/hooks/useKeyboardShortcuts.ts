@@ -82,6 +82,11 @@ export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtr
         console.log("Nie tak łatwo ;)");
     };
 
-    return { handleKeyDown, handlePaste, handleDrag, handleDrop };
+    // block context menu event
+    const handleContextMenu = (e: React.MouseEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+    };
+
+    return { handleKeyDown, handlePaste, handleDrag, handleDrop, handleContextMenu };
 
 }
