@@ -15,21 +15,24 @@ import {
 } from "@/database/lti_database";
 
 // HERE YOU CAN SET MOCKED STATS FOR LOCAL TESTS
-const MOCK_LEVEL_COUNT = 22;
+// indices from 1: [1, 2, 5, 10, 22, ...]
+const MOCK_LEVEL_INDICES = [1,2,3,4,5, 10, 11, 12, 13, 14, 15, 16, 17, 24,25,26,27,28,29];
 
 const MOCK_LEVEL_STATS: Record<string, LevelStats> = Object.fromEntries(
-  allLevels.slice(0, MOCK_LEVEL_COUNT).map((level, index) => [
-    level.id,
-    {
-      levelId: level.id,
-      duration: 12 + index,
-      WPM: 20 + index * 4,
-      Errors: 20 + index,
-      Accuracy: 90 - index * 2,
-      earnedPoints: Math.round(level.points),
-      timestamp: "2026-01-01T00:00:00.000Z",
-    },
-  ]),
+    MOCK_LEVEL_INDICES.map((levelIndex, mockIndex) => {
+        const level = allLevels[levelIndex - 1];
+        if (!level) return null;
+
+        return [level.id, {
+                levelId: level.id,
+                duration: 12 + mockIndex,
+                WPM: 20 + mockIndex * 4,
+                Errors: 20 + mockIndex,
+                Accuracy: 90 - mockIndex * 2,
+                earnedPoints: Math.round(level.points),
+                timestamp: "2026-01-01T00:00:00.000Z",
+        }] as [string, LevelStats];
+    }).filter((entry): entry is [string, LevelStats] => entry !== null),
 );
 
 export const BACKEND_TYPES = {
