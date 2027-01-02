@@ -398,13 +398,6 @@ footer {
     grid-column: 2;
     justify-content: flex-end;
   }
-  .fs-row {
-    grid-template-columns: 1.2em minmax(0, 1fr);
-  }
-  .fs-actions {
-    grid-column: 2;
-    justify-content: flex-end;
-  }
 }
 
 #homeDirectoryInput {
@@ -420,32 +413,8 @@ footer {
   max-height: 500px;
 }
 
-.fs-row {
-  display: grid;
-  grid-template-columns: 1.2em minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
 .fs-row:hover {
   background: #f4f6f9;
-}
-
-.fs-icon {
-  text-align: center;
-}
-
-.fs-name-input {
-  width: 100%;
-  min-width: 0;
-  padding: 3px 6px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  font-family: inherit;
-  font-size: inherit;
 }
 
 .fs-name-input:hover,
@@ -454,7 +423,98 @@ footer {
   background: #fff;
 }
 
+/* ---------- Mock filesystem: tree-style view ---------- */
+
+#fsTree {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  background: #fbfcfd;
+  font-family: ui-monospace, SFMono-Regular, Consolas,
+    "Liberation Mono", monospace;
+  font-size: .9rem;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+
+.fs-node {
+  /* structural only */
+}
+
+.fs-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 1.75em;
+  position: relative;
+}
+
+.fs-prefix {
+  white-space: pre;
+  color: #8a94a6;
+  flex: 0 0 auto;
+  user-select: none;
+}
+
+.fs-name-input {
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #202938;
+  font: inherit;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.fs-name-input:hover {
+  border-color: #dce1e8;
+}
+
+.fs-name-input:focus {
+  border-color: #3976d2;
+  outline: none;
+  background: #fff;
+}
+
 .fs-actions {
   display: flex;
   gap: 4px;
+  margin-left: auto;
+  padding-left: 12px;
+  flex: 0 0 auto;
+}
+
+.fs-actions button {
+  padding: 2px 6px;
+  font-size: .75rem;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.fs-icon {
+  flex: 0 0 auto;
+  width: 1.4em;
+  text-align: center;
+  line-height: 1;
+  user-select: none;
+}
+
+.fs-row.dragging {
+  opacity: 0.4;
+}
+
+.fs-row.drop-before {
+  box-shadow: inset 0 2px 0 0 #3976d2;
+}
+
+.fs-row.drop-after {
+  box-shadow: inset 0 -2px 0 0 #3976d2;
+}
+
+.fs-row.drop-into {
+  background: #e0edff;
+  outline: 2px solid #3976d2;
+  outline-offset: -2px;
+  border-radius: 4px;
 }

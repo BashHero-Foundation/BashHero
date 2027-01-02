@@ -1208,33 +1208,178 @@ async function loadTemplates() {
 // Mock filesystem rendering
 // --------------------------------------------------
 
+let dragState = null;   // { node, parent }
+
+function isDescendantOrSelf(ancestor, node) {
+  if (ancestor === node) return true;
+  if (ancestor.type !== "directory" || !ancestor.children) return false;
+  return ancestor.children.some(c => isDescendantOrSelf(c, node));
+}
+
+function clearDropIndicators() {
+  document
+    .querySelectorAll(".drop-before, .drop-after, .drop-into")
+    .forEach(el =>
+      el.classList.remove("drop-before", "drop-after", "drop-into")
+    );
+}
+
 function renderMockFileSystem() {
   $("homeDirectoryInput").value = homeDirectory;
 
   const container = $("fsTree");
   container.replaceChildren();
-  container.append(renderFSNode(mockFileSystem, null, 0));
+  container.append(renderFSNode(mockFileSystem, null, [], null));
 }
 
-function renderFSNode(node, parent, depth) {
+// ancestorsLast: for each ancestor *below the root* (i.e. one that has a
+// connector), whether it was the last sibling. Drives the vertical bars.
+// connectorIsLast: whether this node is the last among its siblings.
+//   null for the root (it gets no connector at all).
+function renderFSNode(node, parent, ancestorsLast, connectorIsLast) {
   const wrapper = makeElement("div", "fs-node");
 
+  // ---- box-drawing prefix ------------------------------------------------
+  // After — 2-char slots: the corner char + one space
+  let prefixText = "";
+  for (const wasLast of ancestorsLast) {
+    prefixText += wasLast ? "  " : "│ ";
+  }
+  if (connectorIsLast !== null) {
+    prefixText += connectorIsLast ? "└ " : "├ ";
+  }
+
   const row = makeElement("div", "fs-row");
-  row.style.paddingLeft = `${depth * 16 + 4}px`;
+  row.append(makeElement("span", "fs-prefix", prefixText));
 
-  row.append(makeElement("span", "fs-icon", node.type === "directory" ? "📁" : "📄"));
+  row.append(
+    makeElement("span", "fs-icon", node.type === "directory" ? "📁" : "📄")
+  );
 
+  // ---- inline-editable name ---------------------------------------------
   const nameInput = document.createElement("input");
   nameInput.type = "text";
   nameInput.value = node.name;
   nameInput.className = "fs-name-input";
+  nameInput.spellcheck = false;
+  nameInput.setAttribute(
+    "aria-label",
+    `${node.type === "directory" ? "Directory" : "File"} name`
+  );
+
+  const resizeName = () => {
+    // +2ch = cursor room + safety; +8px = padding(6) + border(2)
+    const len = Math.max(nameInput.value.length, 3) + 2;
+    nameInput.style.width = `calc(${len}ch + 8px)`;
+  };
+  resizeName();
+
   nameInput.addEventListener("input", () => {
     node.name = nameInput.value;
+    resizeName();
     persistFilesystemConfig();
   });
   row.append(nameInput);
 
+  // ---- per-row actions (kept right-aligned so the tree stays readable) ---
   const actions = makeElement("div", "fs-actions");
+
+  // ---- drag & drop ------------------------------------------------------
+  const isRoot = parent === null;
+  if (!isRoot) {
+    row.draggable = true;
+
+    row.addEventListener("dragstart", e => {
+      // Let text selection inside the input work normally; don't start a row drag
+      // when the gesture began inside the input or a button.
+      if (e.target.closest("input, button")) {
+        e.preventDefault();
+        return;
+      }
+      dragState = { node, parent };
+      row.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", node.name); // Firefox needs this
+      e.stopPropagation();                             // don't bubble to ancestors
+    });
+
+    row.addEventListener("dragend", () => {
+      row.classList.remove("dragging");
+      dragState = null;
+      clearDropIndicators();
+    });
+  }
+
+  // Compute the drop mode for a given cursor position on this row.
+  function computeDropMode(clientY) {
+    const rect = row.getBoundingClientRect();
+    const y = (clientY - rect.top) / rect.height;
+
+    if (isRoot)               return "into";
+    if (node.type === "directory") {
+      if (y < 0.25) return "before";
+      if (y < 0.75) return "into";
+      return "after";
+    }
+    return y < 0.5 ? "before" : "after";   // file: before / after only
+  }
+
+  row.addEventListener("dragover", e => {
+    if (!dragState) return;
+    const { node: srcNode } = dragState;
+    if (srcNode === node) return;
+    if (isDescendantOrSelf(srcNode, node)) return;   // can't drop into own subtree
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const mode = computeDropMode(e.clientY);
+    clearDropIndicators();
+    row.classList.add(`drop-${mode}`);
+    e.dataTransfer.dropEffect = "move";
+  });
+
+  row.addEventListener("dragleave", e => {
+    if (!row.contains(e.relatedTarget)) {
+      row.classList.remove("drop-before", "drop-after", "drop-into");
+    }
+  });
+
+  row.addEventListener("drop", e => {
+    if (!dragState) return;
+    const { node: srcNode, parent: srcParent } = dragState;
+    if (srcNode === node) return;
+    if (isDescendantOrSelf(srcNode, node)) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const mode = computeDropMode(e.clientY);
+
+    // Detach from the old parent first — this fixes index math if the move is
+    // within the same parent.
+    if (srcParent?.children) {
+      const i = srcParent.children.indexOf(srcNode);
+      if (i !== -1) srcParent.children.splice(i, 1);
+    }
+
+    if (mode === "into") {
+      node.children = node.children ?? [];
+      node.children.push(srcNode);
+    } else {
+      // before/after: insert into `parent` (the row's own parent, captured here)
+      parent.children = parent.children ?? [];
+      const targetIdx = parent.children.indexOf(node);
+      const insertIdx = mode === "before" ? targetIdx : targetIdx + 1;
+      parent.children.splice(insertIdx, 0, srcNode);
+    }
+
+    clearDropIndicators();
+    dragState = null;
+    persistFilesystemConfig();
+    renderMockFileSystem();
+    setStatus(`Moved "${srcNode.name}".`, "success");
+  });
 
   if (node.type === "directory") {
     const addFileBtn = makeElement("button", "small-button", "+ file");
@@ -1277,10 +1422,19 @@ function renderFSNode(node, parent, depth) {
   row.append(actions);
   wrapper.append(row);
 
+  // ---- recurse into children --------------------------------------------
   if (node.type === "directory" && Array.isArray(node.children)) {
-    for (const child of node.children) {
-      wrapper.append(renderFSNode(child, node, depth + 1));
-    }
+    const children = node.children;
+    // The root has no connector, so its children start with an empty stack.
+    const childAncestors =
+      connectorIsLast === null
+        ? ancestorsLast
+        : [...ancestorsLast, connectorIsLast];
+
+    children.forEach((child, i) => {
+      const isLast = i === children.length - 1;
+      wrapper.append(renderFSNode(child, node, childAncestors, isLast));
+    });
   }
 
   return wrapper;
