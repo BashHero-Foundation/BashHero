@@ -35,6 +35,6 @@ ssl_context.load_default_certs()
 
 LEVEL_IDS = {
     str(level["id"])
-    for path in (BASE_DIR.parent / "app" / "levels").glob("chapter*.json")
+    for path in (BASE_DIR.parent / "public" / "levels").glob("chapter*.json")
     for level in json.loads(path.read_text(encoding="utf-8"))["levels"]
 }

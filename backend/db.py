@@ -2,7 +2,17 @@ import sqlite3
 from datetime import datetime, timezone
 
 from config import DB_PATH
+from pydantic import BaseModel
 
+
+class Result(BaseModel):
+    user_id: str
+    level_id: str
+    duration: float
+    wpm: int
+    errors: int
+    accuracy: float
+    timestamp: str
 
 # function for opening a connection to the database
 def connect() -> sqlite3.Connection:
@@ -42,7 +52,7 @@ def is_db_ready() -> bool:
 
 # function for saving a single level result
 def insert_result(
-    user_id: str, level_id: str, duration: float, wpm: int, errors: int, accuracy: float
+    result: Result
 ) -> None:
     with connect() as conn:
         conn.execute(
@@ -50,7 +60,7 @@ def insert_result(
             INSERT INTO level_results (user_id, level_id, duration, wpm, errors, accuracy, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            (user_id, level_id, duration, wpm, errors, accuracy, datetime.now(timezone.utc).isoformat()),
+            (result.user_id, result.level_id, result.duration, result.wpm, result.errors, result.accuracy, datetime.now(timezone.utc).isoformat()),
         )
 
 
@@ -61,3 +71,52 @@ def get_completed_level_ids(user_id: str) -> set[str]:
             "SELECT DISTINCT level_id FROM level_results WHERE user_id = ?", (user_id,)
         ).fetchall()
     return {row[0] for row in rows}
+
+def get_one_result(user_id: str, level_id: str) -> Result | None:
+    with connect() as conn:
+        result = conn.execute(
+            """
+            SELECT user_id, level_id, duration, wpm, errors, accuracy, created_at
+            FROM level_results
+            WHERE user_id = ? AND level_id = ?
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (user_id, level_id)
+        ).fetchone()
+
+    if result is None:
+        return None
+
+    return Result(
+        user_id=result[0],
+        level_id=result[1],
+        duration=result[2],
+        wpm=result[3],
+        errors=result[4],
+        accuracy=result[5],
+        timestamp=result[6],
+    )
+
+def get_user_results(user_id: str) -> list[Result]:
+    with connect() as conn:
+        result = conn.execute(
+            """
+            SELECT user_id, level_id, duration, wpm, errors, accuracy, created_at
+            FROM level_results
+            WHERE user_id = ?
+            ORDER BY id DESC
+            """,
+            (user_id,)
+        ).fetchall()
+
+    return [
+        Result(user_id=row[0],
+        level_id=row[1],
+        duration=row[2],
+        wpm=row[3],
+        errors=row[4],
+        accuracy=row[5],
+        timestamp=row[6],
+        ) for row in result
+    ]

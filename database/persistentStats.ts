@@ -7,6 +7,7 @@ import {
 } from "@/database/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
 import { allLevels } from "@/app/levelsUtils";
+import { saveLtiLevelStats } from "@/database/lti_database";
 
 // HERE YOU CAN SET MOCKED STATS FOR LOCAL TESTS
 const MOCK_LEVEL_COUNT = 22;
@@ -87,12 +88,7 @@ export async function saveLevelStats(stats: LevelStats) {
   if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "SCORM") {
     await saveScormLevelStats(stats);
   } else if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "LTI") {
-    await fetch(`${process.env.NEXT_PUBLIC_LTI_API_URL ?? ""}/api/results`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(stats),
-    });
+    await saveLtiLevelStats(stats);
   }
 
   window.dispatchEvent(new Event(LEVEL_PROGRESS_EVENT));
