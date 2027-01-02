@@ -304,27 +304,79 @@ function renderCommand(level, command, index) {
   });
   row.append(input);
 
+  // ---- drag & drop ------------------------------------------------------
+  row.draggable = true;
+
+  row.addEventListener("dragstart", e => {
+    // Don't start a row drag when the gesture began inside the text field or
+    // a button — those should behave as text selection / click.
+    if (e.target.closest("input, button")) {
+      e.preventDefault();
+      return;
+    }
+    commandDragState = { level, command };
+    row.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", command.text);   // Firefox needs this
+  });
+
+  row.addEventListener("dragend", () => {
+    row.classList.remove("dragging");
+    commandDragState = null;
+    clearDropIndicators();
+  });
+
+  function computeDropMode(clientY) {
+    const rect = row.getBoundingClientRect();
+    return (clientY - rect.top) < rect.height / 2 ? "before" : "after";
+  }
+
+  row.addEventListener("dragover", e => {
+    if (!commandDragState) return;
+    if (commandDragState.level !== level) return;   // only within same level
+    if (commandDragState.command === command) return;
+
+    e.preventDefault();
+    clearDropIndicators();
+    row.classList.add(`drop-${computeDropMode(e.clientY)}`);
+    e.dataTransfer.dropEffect = "move";
+  });
+
+  row.addEventListener("dragleave", e => {
+    if (!row.contains(e.relatedTarget)) {
+      row.classList.remove("drop-before", "drop-after");
+    }
+  });
+
+  row.addEventListener("drop", e => {
+    if (!commandDragState) return;
+    if (commandDragState.level !== level) return;
+
+    const { command: srcCommand } = commandDragState;
+    if (srcCommand === command) return;
+
+    e.preventDefault();
+    clearDropIndicators();
+
+    const mode = computeDropMode(e.clientY);
+    const list = level.commands;
+
+    const srcIdx = list.indexOf(srcCommand);
+    if (srcIdx === -1) return;
+
+    // Detach first, then compute the target index in the *mutated* array,
+    // so reordering within the same array is always index-correct.
+    list.splice(srcIdx, 1);
+    const targetIdx = list.indexOf(command);
+    const insertIdx = mode === "before" ? targetIdx : targetIdx + 1;
+    list.splice(insertIdx, 0, srcCommand);
+
+    commandDragState = null;
+    render();   // re-renders levels + refreshes the JSON preview
+  });
+
+  // ---- existing action buttons (unchanged) ------------------------------
   const actions = makeElement("div", "command-actions");
-
-  const upBtn = makeElement("button", "small-button", "↑");
-  upBtn.type = "button";
-  upBtn.disabled = index === 0;
-  upBtn.setAttribute("aria-label", "Move command up");
-  upBtn.addEventListener("click", () => {
-    [level.commands[index - 1], level.commands[index]] =
-      [level.commands[index], level.commands[index - 1]];
-    render();
-  });
-
-  const downBtn = makeElement("button", "small-button", "↓");
-  downBtn.type = "button";
-  downBtn.disabled = index === level.commands.length - 1;
-  downBtn.setAttribute("aria-label", "Move command down");
-  downBtn.addEventListener("click", () => {
-    [level.commands[index + 1], level.commands[index]] =
-      [level.commands[index], level.commands[index + 1]];
-    render();
-  });
 
   const deleteBtn = makeElement("button", "danger small-button", "×");
   deleteBtn.type = "button";
@@ -334,7 +386,7 @@ function renderCommand(level, command, index) {
     render();
   });
 
-  actions.append(upBtn, downBtn, deleteBtn);
+  actions.append(deleteBtn);
   row.append(actions);
   return row;
 }
@@ -1209,6 +1261,7 @@ async function loadTemplates() {
 // --------------------------------------------------
 
 let dragState = null;   // { node, parent }
+let commandDragState = null;   // { level, command }
 
 function isDescendantOrSelf(ancestor, node) {
   if (ancestor === node) return true;
