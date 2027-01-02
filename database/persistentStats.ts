@@ -32,12 +32,12 @@ const MOCK_LEVEL_STATS: Record<string, LevelStats> = Object.fromEntries(
   ]),
 );
 
-const BACKEND_TYPES = {
+export const BACKEND_TYPES = {
   SCORM: "SCORM",
   LTI: "LTI",
 };
 
-function getCurrentBackendType(): string | undefined {
+export function getCurrentBackendType(): string | undefined {
   return process.env.NEXT_PUBLIC_BACKEND_TYPE;
 }
 

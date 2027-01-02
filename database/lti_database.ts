@@ -1,13 +1,17 @@
 import { LevelStats, ScormStorageStruct } from "@/app/types";
 
-// needs additional tables in db
 export async function getLtiTotalTime(): Promise<string> {
-  throw new Error("not implemented yet");
-}
-
-// needs additional tables in db
-export async function setLtiSessionTime(sessionTime: string) {
-  throw new Error("not implemented yet");
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_LTI_API_URL ?? ""}/api/totaltime`,
+    {
+      method: "GET",
+      credentials: "include",
+    },
+  );
+  if (!response.ok) {
+    return "00:00:00.00";
+  }
+  return (await response.json()) as string;
 }
 
 export async function saveLtiLevelStats(stats: LevelStats) {
@@ -54,8 +58,4 @@ export async function getLtiAllLevelStats(): Promise<ScormStorageStruct> {
   }
 
   return allStats;
-}
-
-export async function updateLtiGlobalScore() {
-  throw new Error("not implemented yet");
 }

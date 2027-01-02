@@ -136,3 +136,21 @@ def get_user_results(user_id: str) -> list[Result]:
         timestamp=row[8],
         ) for row in result
     ]
+
+def get_user_total_time(user_id: str) -> str:
+    with connect() as conn:
+        result = conn.execute(
+            """
+            SELECT user_id, COALESCE(SUM(duration), 0) as total_time
+            FROM level_results
+            WHERE user_id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+    total_seconds = result[1]
+
+    minutes, seconds = divmod(round(total_seconds * 100), 6000)
+    hours, minutes = divmod(minutes, 60)
+
+    return f"{hours:02d}:{minutes:02d}:{seconds / 100:05.2f}"

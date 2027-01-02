@@ -116,3 +116,7 @@ def get_result(
         raise HTTPException(status_code=404, detail="Result not found")
 
     return to_result_payload(result)
+
+@app.get("/api/totaltime")
+def get_total_time(user: dict = Depends(lti.get_current_user)) -> str:
+    return db.get_user_total_time(user["sub"])

@@ -4,11 +4,10 @@ import { useEffect, useState } from "react";
 import { Menu } from "./menu";
 import SettingsSidebar from "./settings";
 import { Chapter, GlobalStats, NavigateFn } from "@/app/types";
-import { getGlobalStats, getTotalTimeSeconds } from "../database/persistentStats";
+import { BACKEND_TYPES, getCurrentBackendType, getGlobalStats, getTotalTimeSeconds, isLevelPassed } from "@/database/persistentStats";
 import { Clock3, Gauge, CircleAlert, Target, UserRound, ListChecks, Trophy } from "lucide-react";
 import { allLevels } from "@/app/levelsUtils";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { isLevelPassed } from "../database/persistentStats";
 import { SCORM_FIELDS, scormGet } from "@/database/scorm_utils";
 
 export function GlobalStatsContent({ chapters, navigateFn, sessionSeconds }: { chapters: Chapter[], navigateFn: NavigateFn, sessionSeconds: number } ) {
@@ -28,12 +27,17 @@ export function GlobalStatsContent({ chapters, navigateFn, sessionSeconds }: { c
   const seconds = totalDuration % 60;
 
   useEffect(() => {
-      getGlobalStats().then((data) => {
-          getTotalTimeSeconds().then((totalTimeSeconds) => {
-              data.totalDuration = totalTimeSeconds + sessionSeconds;
-              setStats(data);
-          });
+    getGlobalStats().then((data) => {
+      getTotalTimeSeconds().then((totalTimeSeconds) => {
+        switch (getCurrentBackendType()) {
+          case (BACKEND_TYPES.SCORM):
+            data.totalDuration = totalTimeSeconds + sessionSeconds;
+          case (BACKEND_TYPES.LTI):
+            data.totalDuration = totalTimeSeconds;
+        }
+        setStats(data);
       });
+    });
   }, []);
 
   useEffect(() => {
