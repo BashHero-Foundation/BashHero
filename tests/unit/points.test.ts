@@ -20,7 +20,7 @@ describe("CalculatePoints", () => {
   });
 
   it("halves points for any arrow penalty in shortcuts levels", () => {
-    expect(CalculatePoints(90, 30, 0, 10, 25, 80, 0, 2, true)).toBe(5);
+    expect(CalculatePoints(90, 30, 0, 10, 25, 80, 0, 22, true)).toBe(5);
   });
 
   it("does not apply the shortcut penalty to other categories", () => {
