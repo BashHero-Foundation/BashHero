@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { LevelStats, LevelStatsStateProps } from "../types";
-import { set_level_wpm } from "../scorm/scorm_database";
+import { saveLevelStats } from "@/database/persistentStats";
+import { getScormLevelStats } from "../../database/scorm_database";
 
 export function useLevelStatsState({
   isFinished,
@@ -8,35 +9,44 @@ export function useLevelStatsState({
   wpm,
   errors,
   accuracy,
-  level
+  earnedPoints,
+  Tabs,
+  level,
 }: LevelStatsStateProps) {
-
   useEffect(() => {
     if (!isFinished || duration <= 0) return;
 
+    const isShortcutLevel = level.category === "shortcuts";
     const stats: LevelStats = {
       levelId: level.id,
       duration,
-      WPM: Math.round(wpm),
-      Errors: errors,
-      Accuracy: accuracy,
-      timestamp: new Date().toISOString()
+      WPM: isShortcutLevel ? -1 : Math.round(wpm),
+      Errors: isShortcutLevel ? -1 : errors,
+      Accuracy: isShortcutLevel ? -1 : accuracy,
+      earnedPoints,
+      Tabs,
+      timestamp: new Date().toISOString(),
     };
 
-    set_level_wpm(level.id, stats.WPM);
-
-    localStorage.setItem(
-      `level_${level.id}_stats`,
-      JSON.stringify(stats)
-    );
-
-    void fetch(`${process.env.NEXT_PUBLIC_LTI_API_URL ?? ""}/api/results`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(stats),
-    }).catch(() => {
-      // Local storage remains available when the game runs outside Moodle.
+    getScormLevelStats(level.id).then((previousStats) => {
+      if (previousStats) {
+        if (previousStats.earnedPoints < stats.earnedPoints) {
+          saveLevelStats(stats);
+        }
+      } else {
+        saveLevelStats(stats);
+      }
     });
-  }, [isFinished, duration, wpm, errors, accuracy, level.id, level.title]);
+  }, [
+    isFinished,
+    duration,
+    wpm,
+    errors,
+    accuracy,
+    earnedPoints,
+    Tabs,
+    level.id,
+    level.title,
+    level.category,
+  ]);
 }
