@@ -1,25 +1,57 @@
-export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtrlA, handleCtrlE}: {handleEnter: () => void, handleAutocomplete: () => void, handleCtrlA: () => void, handleCtrlE: () => void}) {
+export function useKeyboardShortcuts(
+    {
+        handleEnter, 
+        handleAutocomplete, 
+        handleCtrlA, 
+        handleCtrlE, 
+        handleAltF,
+        handleAltB,
+        category, 
+        addPenaltyTime
+    }: 
+    {
+        handleEnter: () => void, 
+        handleAutocomplete: () => void, 
+        handleCtrlA: () => void, 
+        handleCtrlE: () => void, 
+        handleAltF: () => void,
+        handleAltB: () => void,
+        category: string,
+        addPenaltyTime: (seconds: number) => void;
+}) {
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         
+        // ENTER
          if (e.key === "Enter"){
             e.preventDefault();
             handleEnter();
             return;
         }
 
-        if (e.ctrlKey && e.key === "v"){
+
+        // PASTE BLOCK
+        // ctrl + v, ctrl + shift + v, shift + insert, cmd + v, cmd + shift + v
+        const key = e.key.toLowerCase();
+
+        const isPasteShortcut =
+            ((e.ctrlKey || e.metaKey) && key === "v") ||
+            (e.shiftKey && e.key === "Insert");
+
+        if (isPasteShortcut) {
             e.preventDefault();
-            console.log("Nie tak łatwo ;)")
+            console.log("Nie tak łatwo ;)");
+            return;
         }
         
-
+        // TAB
         if (e.key === "Tab"){
             e.preventDefault();
             handleAutocomplete()
         }
 
 
+        // -- BASH SHORTCUTS -- 
         if (e.ctrlKey && e.key.toLowerCase() === "a") {
             e.preventDefault();
             handleCtrlA();
@@ -33,28 +65,71 @@ export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtr
             
         }
 
+         if (e.altKey && e.key === "f"){
+            e.preventDefault();
+            handleAltF();
+            return;
+        }
+
+        if (e.altKey && e.key === "b"){
+            e.preventDefault();
+            handleAltB();
+            return;
+        }
+
 
         if (e.ctrlKey && e.key === "d"){
             e.preventDefault();
             console.log("CTRL + d pressed")
         }
-        if (e.altKey && e.key === "f"){
-            e.preventDefault();
-            console.log("ALT + f pressed")
-        }
 
+
+        // ARROWS
         if (e.key === "ArrowUp"){
             e.preventDefault();
-            console.log("Arrow UP")
         }
         if (e.key === "ArrowDown"){
             e.preventDefault();
-            console.log("Arrow DOWN")
         }
+
+        if (e.key === "ArrowRight"){
+            if (category === "shortcuts") {
+                addPenaltyTime(2);
+            }
+        }
+        if (e.key === "ArrowLeft"){
+            if (category === "shortcuts") {
+                addPenaltyTime(2);
+            }
+        }
+
 
 
     };
 
-    return { handleKeyDown };
+    // OTHER PASTING METHODS
+
+    // context menu paste event
+    const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+        console.log("Nie tak łatwo ;)");
+    };
+
+    // drag and drop paste event
+    const handleDrag = (e: React.DragEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+        console.log("Nie tak łatwo ;)");
+    };
+
+    // block context menu event
+    const handleContextMenu = (e: React.MouseEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+    };
+
+    return { handleKeyDown, handlePaste, handleDrag, handleDrop, handleContextMenu };
 
 }

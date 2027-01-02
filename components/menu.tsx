@@ -1,11 +1,11 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { navigateToFn, navigateToUrl } from "@/app/scorm/scorm_utils";
+import { navigateToFn, navigateToUrl } from "@/database/scorm_utils";
 import { ChevronRight, Circle, CircleCheck, CircleDashed, Trophy } from "lucide-react";
 import { Chapter, NavigateFn } from "@/app/types";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
 import { allLevels } from "@/app/levelsUtils";
-import { isLevelPassed, getLevelStatus } from "./persistentStats";
+import { isLevelPassed, getLevelStatus } from "../database/persistentStats";
 
 export function Menu ({ chapters, navigateFn, resetLevelFn, currentLevelId }: { chapters: Chapter[], navigateFn: NavigateFn, resetLevelFn: () => void, currentLevelId?: string }) {
 
