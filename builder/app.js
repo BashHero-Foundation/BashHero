@@ -1,6 +1,27 @@
 "use strict";
 
 // --------------------------------------------------
+// Unsaved-changes guard
+// --------------------------------------------------
+
+let hasUnsavedChanges = false;
+
+function markDirty() {
+  hasUnsavedChanges = true;
+}
+
+function markClean() {
+  hasUnsavedChanges = false;
+}
+
+window.addEventListener("beforeunload", event => {
+  if (!hasUnsavedChanges) return;
+
+  event.preventDefault();
+  event.returnValue = "";
+});
+
+// --------------------------------------------------
 // State
 // --------------------------------------------------
 
@@ -42,6 +63,7 @@ function getActiveChapter() {
 }
 
 function createChapter() {
+  markDirty()
   const chapter = {
     chapterId: allocateChapterId(),
     chapterTitle: "",
@@ -61,6 +83,7 @@ function selectChapter(id) {
 }
 
 function deleteChapter(id) {
+  markDirty()
   const index = chapters.findIndex(c => c.chapterId === id);
   if (index === -1) return;
 
@@ -213,6 +236,7 @@ function renderLevel(chapter, level, index) {
   const duplicateBtn = makeElement("button", "secondary small-button", "Duplicate");
   duplicateBtn.type = "button";
   duplicateBtn.addEventListener("click", () => {
+  markDirty()
   const copy = structuredClone(level);
   copy.id = "";
   chapter.levels.splice(index + 1, 0, copy);
@@ -225,6 +249,7 @@ function renderLevel(chapter, level, index) {
   deleteBtn.type = "button";
   deleteBtn.addEventListener("click", () => {
   if (!confirm(`Delete level ${level.id}?`)) return;
+  markDirty()
   chapter.levels.splice(index, 1);
   renumberLevels();
   render();
@@ -238,11 +263,11 @@ function renderLevel(chapter, level, index) {
   const fields = makeElement("div", "level-fields");
 
   fields.append(makeInput({ label: "Title", value: level.title,
-    onChange: v => { level.title = v; updatePreview(); } }));
+    onChange: v => { level.title = v; updatePreview(); markDirty();} }));
   fields.append(makeInput({ label: "Difficulty", value: level.difficulty,
-    onChange: v => { level.difficulty = v; updatePreview(); } }));
+    onChange: v => { level.difficulty = v; updatePreview(); markDirty();} }));
   fields.append(makeInput({ label: "Category", value: level.category,
-    onChange: v => { level.category = v; updatePreview(); } }));
+    onChange: v => { level.category = v; updatePreview(); markDirty();} }));
 
   const description = makeElement("label", "full-width");
   description.append(document.createTextNode("Description"));
@@ -257,12 +282,12 @@ function renderLevel(chapter, level, index) {
   fields.append(description);
 
   fields.append(makeInput({ label: "Points", value: level.points, type: "number", min: 0,
-    onChange: v => { level.points = v === "" ? "" : Number(v); updatePreview(); } }));
+    onChange: v => { level.points = v === "" ? "" : Number(v); updatePreview(); markDirty();} }));
   fields.append(makeInput({ label: "Minimum WPM", value: level.min_wpm, type: "number", min: 0,
-    onChange: v => { level.min_wpm = v === "" ? "" : Number(v); updatePreview(); } }));
+    onChange: v => { level.min_wpm = v === "" ? "" : Number(v); updatePreview(); markDirty();} }));
   fields.append(makeInput({ label: "Minimum accuracy (%)", value: level.min_accuracy,
     type: "number", min: 0, max: 100,
-    onChange: v => { level.min_accuracy = v === "" ? "" : Number(v); updatePreview(); } }));
+    onChange: v => { level.min_accuracy = v === "" ? "" : Number(v); updatePreview(); markDirty();} }));
 
   card.append(fields);
 
@@ -299,6 +324,7 @@ function renderCommand(level, command, index) {
   input.value = command.text;
   input.setAttribute("aria-label", `Command ${index + 1}`);
   input.addEventListener("input", () => {
+    markDirty();
     command.text = input.value;
     updatePreview();
   });
@@ -370,7 +396,7 @@ function renderCommand(level, command, index) {
     const targetIdx = list.indexOf(command);
     const insertIdx = mode === "before" ? targetIdx : targetIdx + 1;
     list.splice(insertIdx, 0, srcCommand);
-
+    markDirty();
     commandDragState = null;
     render();   // re-renders levels + refreshes the JSON preview
   });
@@ -382,6 +408,7 @@ function renderCommand(level, command, index) {
   deleteBtn.type = "button";
   deleteBtn.setAttribute("aria-label", "Delete command");
   deleteBtn.addEventListener("click", () => {
+    markDirty();
     level.commands.splice(index, 1);
     render();
   });
@@ -610,6 +637,7 @@ function downloadJson(obj, filename) {
 $("newChapterBtn").addEventListener("click", createChapter);
 
 $("chapterTitle").addEventListener("input", event => {
+  markDirty()
   const chapter = getActiveChapter();
   if (!chapter) return;
   chapter.chapterTitle = event.target.value;
@@ -618,6 +646,7 @@ $("chapterTitle").addEventListener("input", event => {
 });
 
 $("addLevelBtn").addEventListener("click", () => {
+  markDirty()
   const chapter = getActiveChapter();
   if (!chapter) return;
 
@@ -818,6 +847,7 @@ $("exportAllBtn").addEventListener("click", async () => {
       `(${(blob.size / 1024).toFixed(1)} KB).`,
       "success"
     );
+    markClean();
   } catch (e) {
     setStatus(`Download failed: ${e.message}`, "error");
   }
@@ -1527,6 +1557,7 @@ async function addTemplateChapters(name, dirHandle) {
       return;
     }
 
+    markDirty()
     const imported = [];
     const errors = [];
 
