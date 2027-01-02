@@ -1,15 +1,18 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { navigateToFn, navigateToUrl } from "@/app/scorm/scorm_utils";
-import { ChevronRight, Circle, CircleCheck, CircleDashed } from "lucide-react";
+import { navigateToFn, navigateToUrl } from "@/database/scorm_utils";
+import { ChevronRight, Circle, CircleCheck, CircleDashed, Trophy } from "lucide-react";
 import { Chapter, NavigateFn } from "@/app/types";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { isLevelPassed, getLevelStatus } from "./persistentStats";
+import { allLevels } from "@/app/levelsUtils";
+import { isLevelPassed, getLevelStatus } from "../database/persistentStats";
 
 export function Menu ({ chapters, navigateFn, resetLevelFn, currentLevelId }: { chapters: Chapter[], navigateFn: NavigateFn, resetLevelFn: () => void, currentLevelId?: string }) {
 
   const [open,setOpen] = useState(false);
   const allStats = useLevelProgress();
+  const completedTasks = allLevels.filter(level => isLevelPassed(level, allStats)).length;
+  const totalTasks = allLevels.length;
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,17 +40,24 @@ export function Menu ({ chapters, navigateFn, resetLevelFn, currentLevelId }: { 
         </button>
     <aside className="w-80 h-full bg-bg-body border-r border-border-separator  shadow-2xl overflow-auto pb-25">
     <div className="px-4 py-3 border-b border-border-separator">
-      <h3 className="text-2xl font-bold text-text-secondary mb-3">Statystyki</h3>
+      <h3 className="text-2xl font-bold text-text-secondary mb-3">Profil</h3>
         <a
             href={navigateToUrl(null, true)}
             onClick={(e) => {
                 e.preventDefault();
                 navigateToFn(null, true, navigateFn);
             }}
-            className="block w-full rounded-xl bg-btn-primary-bg border border-btn-primary-border px-4 py-3 text-text-primary font-semibold hover:bg-badge-primary-to transition text-center">Moje statystyki</a>
+            className="block w-full rounded-xl bg-btn-primary-bg border border-btn-primary-border px-4 py-3 text-text-primary font-semibold hover:bg-badge-primary-to transition text-center">Mój profil</a>
     </div>
     <div className="px-4 py-3 border-b border-border-separator flex items-center justify-between">
       <h3 className="text-2xl font-bold text-text-secondary">Poziomy</h3>
+
+      <div title="Poziomy ukończone z maksymalną ilością punktów" 
+      className="flex flex-row items-center gap-2 bg-bg-tertiary rounded-2xl px-3 py-1 text-text-primary">
+        <Trophy size={16} strokeWidth={2.5} />
+        <span className="text-sm font-extrabold tracking-wider"> {completedTasks}/{totalTasks}</span>
+      </div>
+
     </div>
       <div className="mt-3 flex flex-col gap-6 rounded-xl px-3">
 

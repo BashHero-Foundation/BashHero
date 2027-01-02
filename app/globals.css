@@ -67,7 +67,7 @@
     --bg-body: #F7FCFF;
     --bg-main: #1A1953;
     --bg-secondary: #162E93;
-    --bg-tertiary: #a8a8a8;
+    --bg-tertiary: #8887ac;
     --bg-surface: #F7FAFF;
     --element-border: #121a2b;
 
@@ -170,6 +170,43 @@
     --terminal-caret: #ffffff;
 }
 
+.theme-christmas {
+    --header-height: 9rem;
+
+    --bg-body: #FBF8F3;          
+    --bg-main: #A61C24;         
+    --bg-secondary: #C22730;    
+    --bg-tertiary: #D9484E;     
+    --bg-surface: #FFFFFF;       
+    --element-border: #781118;   
+
+    --border-separator: #EAE0D2; 
+
+
+    --text-primary: #FFFDF9;     
+    --text-secondary: #e9ba75;   
+    --text-tertiary: #E5A99C;   
+    --text-neutral: #5C5349;     
+
+    --badge-primary-from: #e3fde8;
+    --badge-primary-to: #DCECE0;
+    --badge-primary-border: #2D6A4F;
+    --badge-primary-text: #1B4332;
+
+    --badge-neutral-bg: #FDF8EC;
+    --badge-neutral-text: #8C6226;
+    
+    --terminal-border: #652f94;
+    --terminal-bg: #1e1e1e;
+
+    --terminal-main-text: #ffffff;
+    --terminal-ghost-text: #6a6a6a;
+    --terminal-success: #22c55e;
+    --terminal-wrong: #ef4444;
+    --terminal-wrong-bg: #ffabab;
+    --terminal-caret: #ffffff;
+}
+
   .theme-olive {
     --bg-body: #E3E2E1;
     --bg-main: #9ABB6D;
@@ -249,4 +286,31 @@
 
 .settings-icon {
   color: var(--bg-surface);
+}
+
+@keyframes penalty-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-4deg); }
+  50% { transform: translateX(5px) rotate(4deg); }
+  75% { transform: translateX(-1px) rotate(-1deg); }
+}
+
+.penalty-shake {
+  animation: penalty-shake 320ms ease-in-out;
+}
+
+@keyframes penalty-float {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-16px); }
+}
+
+.penalty-float {
+  animation: penalty-float 650ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penalty-shake,
+  .penalty-float {
+    animation: none;
+  }
 }

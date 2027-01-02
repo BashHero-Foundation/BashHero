@@ -1,7 +1,9 @@
 "use client";
 
-import { Bug } from "lucide-react";
+import { Bug, PartyPopper, Volume2 } from "lucide-react";
 import ThemeSwitcher from "./ThemeSwitcher";
+import ParticlesSwitcher from "./ParticlesSwitcher";
+import AudioSwitcher from "./AudioSwitcher";
 import { useEffect, useRef } from "react";
 
 type SettingsSidebarProps = {
@@ -101,7 +103,31 @@ export default function SettingsSidebar({
                             <ThemeSwitcher />
                         </div>
 
-                        <div className="pt-4">
+                        <div>
+                            <p className="font-bold mb-4 text-text-neutral">
+                                Level completion
+                            </p>
+                            <div className="flex flex-col">
+                                <div className="flex flex-row gap-1">
+                                <PartyPopper size={18} />
+                                <p className="font-bold mb-2 text-text-neutral text-sm">
+                                    Confetti
+                                </p>
+                                </div>
+                                <ParticlesSwitcher />
+                            </div>
+                            <div className="flex flex-col mt-3">
+                                <div className="flex flex-row gap-1">
+                                <Volume2 size={18} />
+                                <p className="font-bold mb-2 text-text-neutral text-sm">
+                                    Sounds
+                                </p>
+                                </div>
+                                <AudioSwitcher />
+                            </div>
+                        </div>
+
+                        <div className="pt-20">
                              <p className="font-bold mb-2 text-text-neutral">
                                 Report a bug
                             </p>
