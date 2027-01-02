@@ -82,14 +82,14 @@ export default function ProgressPanel() {
                         </div>
 
                         {/* Progress for chapters */}
-                        <div className="flex w-full flex-col gap-2 px-3 py-3">
+                        <div className="flex w-full flex-col gap-2 px-3 pt-3 pb-0.5">
                             <div className="flex w-full items-baseline justify-between">
                                 <p className="text-sm font-semibold leading-tight text-text-secondary">Rozdziały</p>
                                 <p className="font-mono text-xs text-text-neutral">{completedChapters}/{totalChapters}</p>
                             </div>
 
                             <div
-                                className="relative h-3 w-full"
+                                className="relative h-auto mb-2 w-full"
                                 role="progressbar"
                                 aria-label="Postęp rozdziałów"
                                 aria-valuemin={0}
@@ -97,20 +97,40 @@ export default function ProgressPanel() {
                                 aria-valuenow={completedChapters}
                             >
                                 <div
-                                    className="grid h-full w-full gap-2"
-                                    style={{ gridTemplateColumns: `repeat(${totalChapters}, minmax(0, 1fr))` }}
+                                    className="grid h-6 w-full"
+                                    style={{
+                                        gridTemplateColumns: `repeat(${totalChapters}, minmax(0, 1fr))`,
+                                        columnGap: totalChapters > 10 ? "3px" : "8px",
+                                    }}
                                 >
-                                    {Array.from({ length: totalChapters }, (_, index) => (
-                                        <div
-                                            key={index}
-                                            className={`h-full rounded ${
-                                                index < completedChapters
-                                                    ? "bg-bg-main"
-                                                    : "bg-badge-neutral-bg"
-                                            }`}
-                                        />
-                                    ))}
+                                    {chapters.map((chapter, index) => {
+                                        const isCompleted =
+                                            chapter.levels.length > 0 &&
+                                            chapter.levels.every((level) => isLevelPassed(level, allStats));
+
+                                        return (
+                                            <div
+                                                key={index}
+                                                title={`Rozdział ${index + 1}${isCompleted ? " – ukończony" : ""}`}
+                                                className="relative h-6 min-w-0"
+                                            >
+                                                <div
+                                                    className={`h-3 w-full rounded transition-colors duration-300 ${
+                                                        isCompleted
+                                                            ? "bg-bg-main"
+                                                            : "bg-badge-neutral-bg"
+                                                    }`}
+                                                />
+                                                {totalChapters <= 10 &&
+                                                <span className="absolute top-4 left-1/2 -translate-x-1/2 font-mono text-[9px] leading-none text-text-neutral">
+                                                    {index + 1}
+                                                </span>
+                                                }
+                                            </div>
+                                        );
+                                    })}
                                 </div>
+
                             </div>
                         </div>
                     </div>

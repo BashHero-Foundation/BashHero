@@ -53,7 +53,7 @@ export function Menu ({ chapters, navigateFn, resetLevelFn, currentLevelId }: { 
       <h3 className="text-2xl font-bold text-text-secondary">Poziomy</h3>
 
       <div title="Poziomy ukończone z maksymalną ilością punktów" 
-      className="flex flex-row items-center gap-2 bg-green-500 rounded-2xl px-3 py-1 text-text-primary">
+      className="flex flex-row items-center gap-2 bg-bg-tertiary rounded-2xl px-3 py-1 text-text-primary">
         <Trophy size={16} strokeWidth={2.5} />
         <span className="text-sm font-extrabold tracking-wider"> {completedTasks}/{totalTasks}</span>
       </div>
