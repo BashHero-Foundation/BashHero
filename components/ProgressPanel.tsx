@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown, GraduationCap } from "lucide-react";
 import { allLevels, chapters } from "@/app/levelsUtils";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { isLevelPassed } from "./persistentStats";
+import { isLevelPassed } from "@/database/persistentStats";
 
 
 export default function ProgressPanel() {
