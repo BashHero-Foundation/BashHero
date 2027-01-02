@@ -96,6 +96,7 @@ export async function saveLevelStats(stats: LevelStats) {
   switch (getCurrentBackendType()) {
     case BACKEND_TYPES.SCORM:
       await saveScormLevelStats(stats);
+      break;
     case BACKEND_TYPES.LTI:
       await saveLtiLevelStats(stats);
   }

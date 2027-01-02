@@ -11,7 +11,7 @@ import type { LevelStats } from "@/app/types";
 // SCORM is replaced with a mock (the connection is not tested here).
 const store = vi.hoisted(() => ({} as Record<string, LevelStats>));
 
-vi.mock("@/app/scorm/scorm_database", () => ({
+vi.mock("@/database/scorm_database", () => ({
   saveScormLevelStats: vi.fn(async (stats: LevelStats) => { store[stats.levelId] = stats; }),
   getScormLevelStats: vi.fn(async (levelId: string) => store[levelId] ?? null),
   getScormAllLevelStats: vi.fn(async () => store),
