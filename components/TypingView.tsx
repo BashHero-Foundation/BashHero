@@ -12,20 +12,20 @@ import SettingsSidebar from "./settings";
 import LiveTimerObject from "./LiveTimerObject";
 import CalculatePoints from "@/components/CalculatePoints";
 import { useRef, useState, useEffect } from "react";
-import { UserStar, CircleCheck, CircleDashed } from "lucide-react";
+import { UserStar, Bug, Info, Timer, CircleCheck, CircleDashed } from "lucide-react";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { getLevelStatus } from "./persistentStats";
+import { getLevelStatus } from "../database/persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
 import { moveToStart, moveToEnd, moveToNextWord, moveToPreviousWord } from "@/app/terminalShortcuts";
+import ScreenPopup from "@/components/ScreenPopup";
 
-export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn }) {
+export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
 
     // main typing (level) logic hook
-    const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false);
-        
-       
-    // realtime timer hook  
+    const typing = useTypingLevel(level?.commands || [], level?.autocomplete !== false, addSessionTime);
+
+    // realtime timer hook
     const liveTime = useLiveTimer(typing.startTime, typing.isFinished, typing.penaltyTime);
 
     // blocking shortcuts hook
@@ -161,6 +161,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+    const [showInfoPopup, setShowInfoPopup] = useState(false);
 
     useEffect(() => {
         textareaRef.current?.focus();
@@ -177,6 +178,30 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
     return (
         <div className="flex">
+                <button
+                onClick={() => setShowInfoPopup(true)}
+                className="fixed bottom-8 right-42 z-50
+                    inline-flex items-center justify-center gap-2
+                    rounded-full
+                    bg-bg-tertiary text-text-primary
+                    px-2.5 py-2.5
+                    shadow-xl
+                    hover:opacity-80 hover:scale-105
+                    active:scale-95
+                    transition-all duration-200"
+                >
+                <Info size={24} />
+                </button>
+                  <ScreenPopup
+                isOpen={showInfoPopup}
+                onClose={() => setShowInfoPopup(false)}
+                title="Dodatkowe informacje"
+                message="Uważaj na te grafiki pojawiające się nad poziomem.
+                Podpowiedź o użyciu skrótu, informuje o jego wymogu by otrzymać czas do zaliczenia poziomu.
+                Licznik TAB informuje o ilości użytych wciśnięć TAB w poziomie."
+                images={["/images/infoPopupImage.png",
+                    ]}
+                />
             <a
                 href="https://docs.google.com/forms/d/e/1FAIpQLSePiXV5VF4_8-5J2PwS5nixVkQlk7qmKjtyB3xhX8nZbiJUwQ/viewform?usp=dialog"
                 target="_blank"
@@ -213,7 +238,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             <TutorialPopup
                 storageKey="tutorial-popup"
                 title="Witaj w Bash Hero!"
-                message={`Wykonuj zadania, wpisując komendy w terminalu na środku ekranu. 
+                message={`Wykonuj zadania, wpisując komendy w terminalu na środku ekranu.
                     Twoim celem jest jak najszybsze i poprawne przepisanie wszystkich komend.
                     Po lewej stronie znajdziesz listę poziomów.
                     Możesz ją rozwinąć i wybrać zadanie.
@@ -245,8 +270,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                     </span>
 
                     <span className="text-text-neutral/30 mx-1 text-md">|</span>
-                    
-                    
+
+
                     {level.category !== "shortcuts" && (
                         <>
                             <span className="px-3 py-1 rounded-full bg-badge-neutral-bg/40 text-text-secondary border border-badge-neutral-border/20 flex items-center gap-1">
@@ -353,9 +378,9 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
             </div>
 
             </div>
-            
+
             {/* SUGGESTION PANEL */}
-            <div className="relative"> 
+            <div className="relative">
                  {suggestionsOpen && (
                 <div className="absolute z-50 left-5 top-27
                                 rounded-md border border-white/10
@@ -370,8 +395,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
                     <div className="flex flex-wrap gap-x-4.5 gap-y-1.5 mt-2 pr-5">
                         {autocompletePaths.map((path) => (
-                            <div 
-                                key={path} 
+                            <div
+                                key={path}
                                 className="text-ellipsis text-md whitespace-nowrap
                                             max-w-full truncate"
                             >
@@ -393,9 +418,9 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 />
             </div>
 
-            {/* TYPING AREA - terminal */}    
-            <div 
-            className="relative flex flex-col w-full h-full max-h-60  rounded-xl overflow-hidden 
+            {/* TYPING AREA - terminal */}
+            <div
+            className="relative flex flex-col w-full h-full max-h-60  rounded-xl overflow-hidden
             bg-terminal-bg shadow-2xl focus-within:shadow-sm transition duration-300"
             onMouseDown={(e) => {
                 e.preventDefault();
@@ -460,8 +485,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
                 <h3 className="font-bold text-base text-text-neutral"> Aby przejść dalej nacisnij ENTER lub strzałkę</h3>
                 <h3 className="font-bold text-2xl text-text-secondary"> Gratulacje !!</h3>
                 {/* Points*/}
-                <div className="mt-5 font-extrabold tracking-wider"> 
-                    <span className="flex items-baseline gap-2 text-text-secondary"> 
+                <div className="mt-5 font-extrabold tracking-wider">
+                    <span className="flex items-baseline gap-2 text-text-secondary">
                         <span className=" text-3xl"> {earnedPoints}/{level.points}</span>
                         <span className="text-xl"> punktów</span>
                     </span>
@@ -483,7 +508,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn }: { level
 
                 </div>
             )}
-            
+
         </div>
     );
 }

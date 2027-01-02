@@ -4,14 +4,13 @@ import { useEffect, useState } from "react";
 import { Menu } from "./menu";
 import SettingsSidebar from "./settings";
 import { Chapter, GlobalStats, NavigateFn } from "@/app/types";
-import { getGlobalStats } from "./persistentStats";
+import { BACKEND_TYPES, getCurrentBackendType, getGlobalStats, getTotalTimeSeconds, isLevelPassed } from "@/database/persistentStats";
 import { Clock3, Gauge, CircleAlert, Target, UserRound, ListChecks, Trophy } from "lucide-react";
 import { allLevels } from "@/app/levelsUtils";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { isLevelPassed } from "./persistentStats";
-import { SCORM_FIELDS, scormGet } from "@/app/scorm/scorm_utils";
+import { SCORM_FIELDS, scormGet } from "@/database/scorm_utils";
 
-export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter[], navigateFn: NavigateFn } ) {
+export function GlobalStatsContent({ chapters, navigateFn, sessionSeconds }: { chapters: Chapter[], navigateFn: NavigateFn, sessionSeconds: number } ) {
   const [stats, setStats] = useState<GlobalStats | null>(null);
   const [name, setName] = useState("student");
 
@@ -28,13 +27,21 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
   const seconds = totalDuration % 60;
 
   useEffect(() => {
-      getGlobalStats().then((data) => {
-          setStats(data);
+    getGlobalStats().then((data) => {
+      getTotalTimeSeconds().then((totalTimeSeconds) => {
+        switch (getCurrentBackendType()) {
+          case (BACKEND_TYPES.SCORM):
+            data.totalDuration = totalTimeSeconds + sessionSeconds;
+          case (BACKEND_TYPES.LTI):
+            data.totalDuration = totalTimeSeconds;
+        }
+        setStats(data);
       });
+    });
   }, []);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_SCORM !== "true") return;
+    if (process.env.NEXT_PUBLIC_BACKEND_TYPE !== "SCORM") return;
 
     let active = true;
     scormGet(SCORM_FIELDS.STUDENT_NAME).then((studentName) => {
@@ -120,7 +127,6 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                   />
 
                 </div>
-
               </div>
             </section>
 
@@ -164,9 +170,12 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
                       <Gauge size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-xl tracking-wide font-semibold text-text-secondary">
-                      Średni WPM
-                    </p>
+                    <span
+                        title="Średnia szybkość pisania z ukończonych poziomów, w słowach na minutę (1 słowo = 5 znaków). Wzór dla poziomu: (liczba znaków / 5) / czas w minutach."
+                        className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                      >
+                        Średni WPM
+                      </span>
                   </div>
 
                   <div className="mt-4 flex justify-center gap-1.5">
@@ -200,9 +209,12 @@ export function GlobalStatsContent({ chapters, navigateFn }: { chapters: Chapter
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-badge-primary-text/10 text-text-secondary">
                       <Target size={24} strokeWidth={2.5} />
                     </div>
-                    <p className="text-xl tracking-wide font-semibold text-text-secondary">
+                    <span
+                      title="Średnia dokładność z ukończonych poziomów. Poprawione błędy też się liczą. Wzór dla poziomu: (liczba znaków - błędy) / liczba znaków × 100%."
+                      className="text-lg font-semibold text-gray-700 cursor-help underline decoration-dashed underline-offset-4"
+                    >
                       Średnia dokładność
-                    </p>
+                    </span>
                   </div>
 
                   <div className="mt-4 flex justify-center gap-1.5">
