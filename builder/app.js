@@ -905,22 +905,32 @@ function opfsSelfTest() {
 }
 
 async function assertOPFSAvailable() {
-  if (!navigator.storage?.getDirectory) {
-    throw new Error(
-      "OPFS is not supported in this browser. " +
-      "Use a recent version of Firefox, Chrome, or Edge."
-    );
-  }
   if (!window.isSecureContext) {
     throw new Error(
       "OPFS requires a secure context. Open the builder via " +
-      "http://localhost or https:// instead of file://."
+      "http://localhost, https://, or a secure origin — not a plain " +
+      "http:// address on the LAN."
     );
   }
+
+  if (location.protocol === "file:") {
+    throw new Error(
+      "OPFS is disabled on file:// URLs even in secure-context browsers. " +
+      "Serve the builder from http://localhost or https://."
+    );
+  }
+
   if (window.top !== window.self) {
     throw new Error(
       "OPFS is blocked inside an iframe without " +
       'sandbox="allow-same-origin". Open the builder in a top-level tab.'
+    );
+  }
+
+  if (!navigator.storage?.getDirectory) {
+    throw new Error(
+      "This browser does not expose the OPFS API. " +
+      "You need Firefox 111+, Chrome/Edge 86+, or Safari 15.2+."
     );
   }
 
