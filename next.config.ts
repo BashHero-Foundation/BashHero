@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const isScorm = process.env.NEXT_PUBLIC_SCORM === "true";
+const isScorm = process.env.NEXT_PUBLIC_BACKEND_TYPE === "SCORM";
 
 const nextConfig: NextConfig = {
   /* config options here */

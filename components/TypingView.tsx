@@ -9,12 +9,14 @@ import { useLiveTimer } from "@/app/hooks/useLiveTimer";
 import { useLevelStatsState } from "@/app/hooks/useLevelStatsState";
 import TextCorrecter from "./TextCorrecter";
 import SettingsSidebar from "./settings";
+import LiveTimerObject from "./LiveTimerObject";
 import CalculatePoints from "@/components/CalculatePoints";
 import { useRef, useState, useEffect } from "react";
 import { UserStar, Bug, Info, Timer, CircleCheck, CircleDashed } from "lucide-react";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { getLevelStatus } from "./persistentStats";
+import { getLevelStatus } from "../database/persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
+import { navigateToFn } from "@/database/scorm_utils";
 import ScreenPopup from "@/components/ScreenPopup";
 import { navigateToFn } from "@/app/scorm/scorm_utils";
 import { celebrateCompletion } from "@/app/confettiCelebration";
@@ -31,7 +33,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
     };
 
     // realtime timer hook
-    const liveTime = useLiveTimer(typing.startTime, typing.isFinished);
+    const liveTime = useLiveTimer(typing.startTime, typing.isFinished, typing.penaltyTime);
 
     // blocking shortcuts hook
     const { handleKeyDown } = useKeyboardShortcuts({
@@ -69,21 +71,31 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
             }
         },
 
+        category: level.category,
+        addPenaltyTime: typing.addPenaltyTime,
+
         handleCtrlA: () => {
             const textarea = textareaRef.current;
-
             if (!textarea) return;
-
-            textarea.setSelectionRange(0, 0);
+            moveToStart(textarea);
         },
 
         handleCtrlE: () => {
             const textarea = textareaRef.current;
-
             if (!textarea) return;
+            moveToEnd(textarea);
+        },
 
-            const end = textarea.value.length;
-            textarea.setSelectionRange(end, end);
+        handleAltF: () => {
+            const textarea = textareaRef.current;
+            if (!textarea) return;
+            moveToNextWord(textarea);
+        },
+
+        handleAltB: () => {
+            const textarea = textareaRef.current;
+            if (!textarea) return;
+            moveToPreviousWord(textarea);
         },
 
         handleAutocomplete: () => {
@@ -128,7 +140,9 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
         level.points,
         level.min_wpm,
         level.min_accuracy,
-        level.min_tab_count ?? 0
+        level.min_tab_count ?? 0,
+        typing.penaltyTime,
+        level.category === "shortcuts"
     );
 
     // save stats hook
@@ -167,7 +181,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
 
     const position = level.initial_cursor === "start" ? 0 : textarea.value.length;
     textarea.setSelectionRange(position, position);
-    }, [level.id, level.initial_cursor, typing.currentIndex]);
+    }, [level.id, level.initial_cursor, typing.currentIndex, typing.resetCount]);
 
     // celebrate level completion with confetti 
     const hasCelebrated = useRef(false);
@@ -255,7 +269,11 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
 
             <div className="flex flex-col items-center mb-5 gap-2">
                 <h1 className="text-3xl font-bold text-text-secondary"> { level.title } </h1>
-                <p className="text-text-neutral"> { level.description }</p>
+                <div className="w-full max-w-4xl px-2">
+                    <p className="text-center text-md leading-relaxed text-text-neutral">
+                        {level.description}
+                    </p>
+                </div>
 
                 {/* BADGES */}
                 <div className="flex flex-wrap gap-2 mt-4 items-center font-mono text-xs">
@@ -321,8 +339,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                 </div>
 
                 {level.category === "shortcuts" && (
-                <div className="flex flex-col items-center justify-center gap-2 mt-5 w-full">
-                    <div className="flex flex-wrap gap-2 items-center justify-center">
+                <div className="flex flex-col items-center justify-center gap-2 mt-2 w-full">
+                    <div className="flex flex-wrap gap-2 items-center justify-center"> 
                     <p className="text-text-neutral font-medium">Wykorzystaj: </p>
                     {level.required_shortcuts?.map((shortcut) => (
                         <span
@@ -350,6 +368,7 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                         {typing.currentIndex + 1}/{typing.totalCommands}
                     </span>
 
+                    {level.category !== "shortcuts" &&
                     <div className="inline-flex items-center gap-3 px-4 py-2 rounded-xl">
                         <span className="text-lg font-semibold text-text-neutral tracking-wide">TAB:</span>
                         <span className="inline-flex items-center justify-center w-10 h-8 text-md
@@ -359,18 +378,19 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                         </span>
 
                     </div>
+                    }
 
 
                 </div>
 
             <div className="flex flex-row items-center justify-center gap-3">
 
-            <Timer size={25} strokeWidth={2} />
-            <span className="leading-none">
-            {typing.startTime
-                ? `${typing.isFinished ? typing.duration : liveTime.toFixed(1)}s`
-                : "0.0s"}
-            </span>
+            <LiveTimerObject
+                penaltyTime={typing.penaltyTime}
+                timeLabel={typing.startTime
+                    ? `${typing.isFinished ? typing.duration.toFixed(1) : liveTime.toFixed(1)}s`
+                    : "0.0s"}
+            />
 
             </div>
 
@@ -439,8 +459,8 @@ export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessio
                     </p>
                 )}
 
-                {/* Container for terminal workspace */}
-                <div className="font-mono text-xl px-4 py-6 overflow-y-auto overflow-x-hidden">
+                {/* Container for terminal workspace */} 
+                <div className="font-mono text-xl px-4 py-6 overflow-hidden">
 
                     <div className="flex">
                         <span className="text-green-600 mr-4 shrink-0 select-none whitespace-pre">❯❯</span>
