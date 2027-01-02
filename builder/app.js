@@ -183,19 +183,95 @@ function renderChapterList() {
     const item = makeElement("div", "chapter-item");
     if (chapter.chapterId === activeChapterId) item.classList.add("active");
 
+    item.draggable = true;
+
+    item.addEventListener("dragstart", e => {
+      chapterDragState = { chapter };
+      item.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", chapter.chapterId); // Firefox needs this
+    });
+
+    item.addEventListener("dragend", () => {
+      item.classList.remove("dragging");
+      chapterDragState = null;
+      clearDropIndicators();
+      chapterDragJustEnded = true;
+      setTimeout(() => { chapterDragJustEnded = false; }, 0);
+    });
+
     const selectBtn = makeElement("button", "chapter-select");
     selectBtn.type = "button";
     selectBtn.append(
       makeElement("strong", "", chapter.chapterTitle || "(untitled)"),
       makeElement("small", "", `ID ${chapter.chapterId} · ${chapter.levels.length} levels`)
     );
-    selectBtn.addEventListener("click", () => selectChapter(chapter.chapterId));
+    selectBtn.addEventListener("click", () => {
+      if (chapterDragJustEnded) return;
+      selectChapter(chapter.chapterId);
+    });
 
     const actions = makeElement("div", "chapter-actions");
     const delBtn = makeElement("button", "danger small-button", "Delete");
     delBtn.type = "button";
-    delBtn.addEventListener("click", () => deleteChapter(chapter.chapterId));
+    delBtn.addEventListener("click", () => {
+      if (chapterDragJustEnded) return;
+      deleteChapter(chapter.chapterId);
+    });
     actions.append(delBtn);
+
+    function computeDropMode(clientY) {
+      const rect = item.getBoundingClientRect();
+      return (clientY - rect.top) < rect.height / 2 ? "before" : "after";
+    }
+
+    item.addEventListener("dragover", e => {
+      if (!chapterDragState) return;
+      if (chapterDragState.chapter === chapter) return;
+      e.preventDefault();
+      clearDropIndicators();
+      item.classList.add(`drop-${computeDropMode(e.clientY)}`);
+      e.dataTransfer.dropEffect = "move";
+    });
+
+    item.addEventListener("dragleave", e => {
+      if (!item.contains(e.relatedTarget)) {
+        item.classList.remove("drop-before", "drop-after");
+      }
+    });
+
+    item.addEventListener("drop", e => {
+      if (!chapterDragState) return;
+      const { chapter: srcChapter } = chapterDragState;
+      if (srcChapter === chapter) return;
+
+      e.preventDefault();
+      clearDropIndicators();
+
+      const mode = computeDropMode(e.clientY);
+      const previouslyActive = getActiveChapter();
+
+      const srcIdx = chapters.indexOf(srcChapter);
+      if (srcIdx === -1) return;
+      chapters.splice(srcIdx, 1);
+
+      const targetIdx = chapters.indexOf(chapter);
+      const insertIdx = mode === "before" ? targetIdx : targetIdx + 1;
+      chapters.splice(insertIdx, 0, srcChapter);
+
+      chapters.forEach((c, i) => { c.chapterId = String(i + 1); });
+      renumberLevels();
+      markDirty;
+
+      if (previouslyActive) activeChapterId = previouslyActive.chapterId;
+
+      chapterDragState = null;
+      render();
+      setStatus(
+        `Moved chapter "${srcChapter.chapterTitle || "(untitled)"}".`,
+        "success"
+      );
+    });
 
     item.append(selectBtn, actions);
     list.append(item);
@@ -1302,6 +1378,8 @@ async function loadTemplates() {
 
 let dragState = null;   // { node, parent }
 let commandDragState = null;   // { level, command }
+let chapterDragState = null;   // { chapter }
+let chapterDragJustEnded = false; // suppress click right after a drag
 
 function isDescendantOrSelf(ancestor, node) {
   if (ancestor === node) return true;
