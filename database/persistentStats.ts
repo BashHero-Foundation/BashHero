@@ -7,7 +7,12 @@ import {
 } from "@/database/scorm_database";
 import { GlobalStats, LevelStats } from "@/app/types";
 import { allLevels } from "@/app/levelsUtils";
-import { saveLtiLevelStats } from "@/database/lti_database";
+import {
+  getLtiAllLevelStats,
+  getLtiLevelStats,
+  getLtiTotalTime,
+  saveLtiLevelStats,
+} from "@/database/lti_database";
 
 // HERE YOU CAN SET MOCKED STATS FOR LOCAL TESTS
 const MOCK_LEVEL_COUNT = 22;
@@ -27,8 +32,13 @@ const MOCK_LEVEL_STATS: Record<string, LevelStats> = Object.fromEntries(
   ]),
 );
 
-function isLocalMode(): boolean {
-  return process.env.NEXT_PUBLIC_BACKEND_TYPE !== "SCORM";
+const BACKEND_TYPES = {
+  SCORM: "SCORM",
+  LTI: "LTI",
+};
+
+function getCurrentBackendType(): string | undefined {
+  return process.env.NEXT_PUBLIC_BACKEND_TYPE;
 }
 
 export async function getGlobalStats(): Promise<GlobalStats> {
@@ -71,26 +81,24 @@ export async function getGlobalStats(): Promise<GlobalStats> {
 export async function getLevelStats(
   levelId: string,
 ): Promise<LevelStats | null> {
-  if (isLocalMode()) {
-    return MOCK_LEVEL_STATS[levelId] ?? null;
+  switch (getCurrentBackendType()) {
+    case BACKEND_TYPES.SCORM:
+      return await getScormLevelStats(levelId);
+    case BACKEND_TYPES.LTI:
+      return await getLtiLevelStats(levelId);
   }
-
-  const savedStats = await getScormLevelStats(levelId);
-  if (savedStats) {
-    return savedStats;
-  }
-  return null;
+  return MOCK_LEVEL_STATS[levelId] ?? null;
 }
 
 export const LEVEL_PROGRESS_EVENT = "level-progress-changed";
 
 export async function saveLevelStats(stats: LevelStats) {
-  if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "SCORM") {
-    await saveScormLevelStats(stats);
-  } else if (process.env.NEXT_PUBLIC_BACKEND_TYPE === "LTI") {
-    await saveLtiLevelStats(stats);
+  switch (getCurrentBackendType()) {
+    case BACKEND_TYPES.SCORM:
+      await saveScormLevelStats(stats);
+    case BACKEND_TYPES.LTI:
+      await saveLtiLevelStats(stats);
   }
-
   window.dispatchEvent(new Event(LEVEL_PROGRESS_EVENT));
 }
 // saved stats keep the best attempt, so a worse retry doesn't remove it
@@ -118,20 +126,28 @@ export function getLevelStatus(
 }
 
 export async function getAllLevelStats(): Promise<Record<string, LevelStats>> {
-  if (isLocalMode()) {
-    return { ...MOCK_LEVEL_STATS };
+  switch (getCurrentBackendType()) {
+    case BACKEND_TYPES.SCORM:
+      return await getScormAllLevelStats();
+    case BACKEND_TYPES.LTI:
+      return await getLtiAllLevelStats();
   }
 
-  const allStats = await getScormAllLevelStats();
-  return allStats;
+  return { ...MOCK_LEVEL_STATS };
 }
 
 export async function getTotalTime(): Promise<string> {
-  return getScormTotalTime();
+  switch (getCurrentBackendType()) {
+    case BACKEND_TYPES.SCORM:
+      return await getScormTotalTime();
+    case BACKEND_TYPES.LTI:
+      return await getLtiTotalTime();
+  }
+  return "00:00:00.00";
 }
 
 export async function getTotalTimeSeconds(): Promise<number> {
-  const totalTime = await getScormTotalTime();
+  const totalTime = await getTotalTime();
 
   const [hours, minutes, seconds] = totalTime.split(":").map(Number);
 
