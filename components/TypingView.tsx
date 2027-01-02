@@ -18,7 +18,7 @@ import { getLevelStatus } from "../database/persistentStats";
 import TutorialPopup from "@/components/TutorialPopup";
 import { navigateToFn } from "@/database/scorm_utils";
 import ScreenPopup from "@/components/ScreenPopup";
-import { navigateToFn } from "@/app/scorm/scorm_utils";
+import { moveToStart, moveToEnd, moveToNextWord, moveToPreviousWord } from "@/app/terminalShortcuts";
 import { celebrateCompletion } from "@/app/confettiCelebration";
 
 export function TypingView({ level, nextLevelId, chapters, navigateFn, addSessionTime }: { level: Level; nextLevelId: string | null, chapters: Chapter[], navigateFn: NavigateFn, addSessionTime: (seconds: number) => void }) {
