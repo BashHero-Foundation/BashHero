@@ -55,6 +55,20 @@ export function useKeyboardShortcuts({handleEnter, handleAutocomplete, handleCtr
 
     };
 
-    return { handleKeyDown };
+    // Prevents the behavior of inserting a new line (\n) when Shift + ~ + Enter 
+    const handleBeforeInput = (e: React.InputEvent<HTMLTextAreaElement>) => {
+        const nativeEvent = e.nativeEvent as InputEvent;
+
+        if (
+            nativeEvent.inputType === "insertLineBreak" ||
+            nativeEvent.inputType === "insertParagraph" ||
+            nativeEvent.data?.includes("\n") ||
+            nativeEvent.data?.includes("\r")
+        ) {
+            e.preventDefault();
+        }
+    };
+
+    return { handleKeyDown, handleBeforeInput };
 
 }
