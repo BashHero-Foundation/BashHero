@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LevelStats } from "../types";
-import { getAllLevelStats, LEVEL_PROGRESS_EVENT } from "@/components/persistentStats";
+import { getAllLevelStats, LEVEL_PROGRESS_EVENT } from "@/database/persistentStats";
 
 // returns saved (best) stats of all levels
 export function useLevelProgress(): Record<string, LevelStats> {
