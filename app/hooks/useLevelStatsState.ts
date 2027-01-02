@@ -10,6 +10,7 @@ export function useLevelStatsState({
   errors,
   accuracy,
   earnedPoints,
+  Tabs,
   level,
 }: LevelStatsStateProps) {
   useEffect(() => {
@@ -22,7 +23,8 @@ export function useLevelStatsState({
       WPM: isShortcutLevel ? -1 : Math.round(wpm),
       Errors: isShortcutLevel ? -1 : errors,
       Accuracy: isShortcutLevel ? -1 : accuracy,
-      earnedPoints: earnedPoints,
+      earnedPoints,
+      Tabs,
       timestamp: new Date().toISOString(),
     };
 
@@ -42,6 +44,7 @@ export function useLevelStatsState({
     errors,
     accuracy,
     earnedPoints,
+    Tabs,
     level.id,
     level.title,
     level.category,

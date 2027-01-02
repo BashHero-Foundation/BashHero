@@ -83,7 +83,7 @@ def get_one_result(user_id: str, level_id: str) -> Result | None:
             SELECT user_id, level_id, duration, wpm, errors, accuracy, earned_points, tabs, created_at
             FROM level_results
             WHERE user_id = ? AND level_id = ?
-            ORDER BY id DESC
+            ORDER BY earned_points DESC, wpm DESC, accuracy DESC, errors ASC, duration ASC, id DESC
             LIMIT 1
             """,
             (user_id, level_id)
@@ -109,9 +109,17 @@ def get_user_results(user_id: str) -> list[Result]:
         result = conn.execute(
             """
             SELECT user_id, level_id, duration, wpm, errors, accuracy, earned_points, tabs, created_at
-            FROM level_results
-            WHERE user_id = ?
-            ORDER BY id DESC
+            FROM (
+                SELECT *,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY level_id
+                        ORDER BY earned_points DESC, wpm DESC, accuracy DESC, errors ASC, duration ASC, id DESC
+                    ) AS rank
+                FROM level_results
+                WHERE user_id = ?
+                ORDER BY level_id ASC
+            )
+            WHERE rank = 1
             """,
             (user_id,)
         ).fetchall()
