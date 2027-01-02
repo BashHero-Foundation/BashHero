@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { Menu } from "./menu";
 import { Chapter, Level, LevelStats, NavigateFn } from "@/app/types";
 import SettingsSidebar from "./settings";
-import { navigateToFn, navigateToUrl } from "@/app/scorm/scorm_utils";
+import { navigateToFn, navigateToUrl } from "@/database/scorm_utils";
 import { ArrowLeft, CheckCircle2, Clock3, Sparkles, Star, Terminal, XCircle } from "lucide-react";
-import { getLevelStats } from "./persistentStats";
+import { getLevelStats } from "../database/persistentStats";
 import { useLevelProgress } from "@/app/hooks/useLevelProgress";
-import { getLevelStatus } from "./persistentStats";
+import { getLevelStatus } from "../database/persistentStats";
 import { CircleCheck, CircleDashed, FileExclamationPoint} from "lucide-react";
 
 export function StatsPageContent({ level, chapters, navigateFn }: { level: Level, chapters: Chapter[], navigateFn: NavigateFn } ) {
@@ -34,7 +34,7 @@ const seconds = duration % 60;
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
-    // Get stats from SCORM 
+    // Get stats from SCORM
       getLevelStats(level.id).then((savedStats) => {
         if (savedStats) {
           setStats(savedStats);
@@ -226,7 +226,7 @@ const seconds = duration % 60;
                                       </span>
                                   </div>
 
-                                  
+
                                 {/* Errors */}
                                 <div className="sm:col-span-2 flex items-center justify-center-safe gap-5 p-2">
                                     <div className="flex items-center gap-3">
@@ -257,7 +257,7 @@ const seconds = duration % 60;
                                         : `${seconds}s`}
                                 </span>
                           </div>
-  
+
                       </div>
 
                   </>

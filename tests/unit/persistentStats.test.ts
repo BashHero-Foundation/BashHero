@@ -4,14 +4,14 @@ import {
   getGlobalStats,
   getLevelStats,
   saveLevelStats,
-} from "@/components/persistentStats";
-import { saveScormLevelStats } from "@/app/scorm/scorm_database";
+} from "@/database/persistentStats";
+import { saveScormLevelStats } from "@/database/scorm_database";
 import type { LevelStats } from "@/app/types";
 
 // SCORM is replaced with a mock (the connection is not tested here).
 const store = vi.hoisted(() => ({} as Record<string, LevelStats>));
 
-vi.mock("@/app/scorm/scorm_database", () => ({
+vi.mock("@/database/scorm_database", () => ({
   saveScormLevelStats: vi.fn(async (stats: LevelStats) => { store[stats.levelId] = stats; }),
   getScormLevelStats: vi.fn(async (levelId: string) => store[levelId] ?? null),
   getScormAllLevelStats: vi.fn(async () => store),
@@ -32,7 +32,7 @@ function stats(levelId: string, overrides: Partial<LevelStats> = {}): LevelStats
 
 describe("persistentStats", () => {
   beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_SCORM", "true");
+    vi.stubEnv("NEXT_PUBLIC_BACKEND_TYPE", "SCORM");
     for (const key of Object.keys(store)) delete store[key];
     vi.clearAllMocks();
   });
