@@ -29,10 +29,19 @@ export function useKeyboardShortcuts(
             return;
         }
 
-        // CTRL + V - paste not allowed
-        if (e.ctrlKey && e.key === "v"){
+
+        // PASTE BLOCK
+        // ctrl + v, ctrl + shift + v, shift + insert, cmd + v, cmd + shift + v
+        const key = e.key.toLowerCase();
+
+        const isPasteShortcut =
+            ((e.ctrlKey || e.metaKey) && key === "v") ||
+            (e.shiftKey && e.key === "Insert");
+
+        if (isPasteShortcut) {
             e.preventDefault();
-            console.log("Nie tak łatwo ;)")
+            console.log("Nie tak łatwo ;)");
+            return;
         }
         
         // TAB
@@ -98,6 +107,29 @@ export function useKeyboardShortcuts(
 
     };
 
-    return { handleKeyDown };
+    // OTHER PASTING METHODS
+
+    // context menu paste event
+    const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+        console.log("Nie tak łatwo ;)");
+    };
+
+    // drag and drop paste event
+    const handleDrag = (e: React.DragEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+        console.log("Nie tak łatwo ;)");
+    };
+
+    // block context menu event
+    const handleContextMenu = (e: React.MouseEvent<HTMLTextAreaElement>) => {
+        e.preventDefault();
+    };
+
+    return { handleKeyDown, handlePaste, handleDrag, handleDrop, handleContextMenu };
 
 }
