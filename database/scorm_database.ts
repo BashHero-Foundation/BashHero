@@ -137,7 +137,7 @@ async function saveScormStorageStruct(scormStorageStruct: ScormStorageStruct) {
 }
 
 export async function saveScormLevelStats(stats: LevelStats) {
-  setScormLevelWpm(stats.levelId, stats.WPM);
+  await setScormLevelWpm(stats.levelId, stats.WPM);
 
   const storageStruct = await getScormStorageStruct();
 
