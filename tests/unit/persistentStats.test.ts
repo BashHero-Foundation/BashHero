@@ -100,8 +100,8 @@ describe("persistentStats", () => {
       expect(totalTime).toBeCloseTo(5025.67);
     });
 
-    it.fails(
-      "returns 0 when SCORM total time is empty (known bug: returns NaN)",
+    it(
+      "returns 0 when SCORM total time is empty",
       async () => {
         vi.mocked(getScormTotalTime).mockResolvedValueOnce("");
         const totalTime = await getTotalTimeSeconds();

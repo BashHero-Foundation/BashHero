@@ -154,8 +154,9 @@ export async function getTotalTimeSeconds(): Promise<number> {
   const totalTime = await getTotalTime();
 
   const [hours, minutes, seconds] = totalTime.split(":").map(Number);
+  const total = hours * 3600 + minutes * 60 + seconds;
 
-  return hours * 3600 + minutes * 60 + seconds;
+  return Number.isFinite(total) ? total : 0;
 }
 
 export async function setSessionTime(sessionTime: string) {
